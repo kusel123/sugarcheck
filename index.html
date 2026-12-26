@@ -714,13 +714,13 @@ svg{display:block}
   background-image:radial-gradient(circle,rgba(74,63,75,.17) 1.05px,transparent 1.2px);background-size:18px 18px}
 .roots{display:flex;flex-direction:column;gap:22px;min-width:100%;width:max-content}
 .route{display:flex;align-items:flex-start}
-.hlink{flex:none;width:34px;height:22px;margin-top:34px;position:relative;display:flex;align-items:center;color:rgba(74,63,75,.22)}
-.hlink:before{content:"";position:absolute;left:0;right:14px;top:50%;border-top:1px solid rgba(74,63,75,.14)}
-.hlink svg{position:relative;margin-left:auto;width:14px;background:#fff;color:var(--ink-4)}
-.kids{display:flex;flex-direction:column;gap:14px;padding-left:22px;position:relative}
-.kids:before{content:"";position:absolute;left:8px;top:28px;bottom:22px;border-left:1px solid rgba(74,63,75,.1)}
-.kidwrap{position:relative}
-.kidwrap:before{content:"";position:absolute;left:-14px;top:30px;width:14px;border-top:1px solid rgba(74,63,75,.06)}
+.hlink{flex:none;width:38px;height:0;margin-top:0;position:relative;display:block}
+.hlink.is-branch{width:32px;height:22px;display:flex;align-items:center}
+.hlink.is-branch:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2.2px solid rgba(176,134,153,.40)}
+.lg-step-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.kids{display:flex;flex-direction:column;gap:14px;padding-left:36px;position:relative}
+.kidwrap{position:relative;z-index:1}
+.lg-fan{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
 .lg-node{width:252px;flex:none;border-radius:16px;padding:14px;background:#fff;border:1px solid var(--line);
   box-shadow:var(--sh-1);transition:box-shadow .18s,border-color .16s,transform .18s cubic-bezier(.2,.8,.2,1),background-color .18s ease}
 .lg-node:hover{box-shadow:var(--sh-2)}
@@ -762,7 +762,7 @@ svg{display:block}
 body.lg-dragging,body.lg-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 body.lg-dragging{touch-action:none}
 .lg-node.is-drag-src{opacity:.3;filter:saturate(.6)}
-.lg-node.is-drop-ok{transform:translateY(-4px);background:#F8F0F4;box-shadow:0 12px 24px rgba(74,63,75,.13),0 0 0 6px rgba(176,134,153,.10)}
+.lg-node.is-drop-ok{transform:translateY(-4px);background:#F8F0F4;box-shadow:0 16px 26px -6px rgba(74,63,75,.20),0 4px 10px -2px rgba(74,63,75,.08)}
 .lg-node.is-drop-bad{background:#FAF3F5;opacity:.55}
 .lg-rootdrop{display:none;margin-top:8px;padding:13px 14px;border-radius:14px;border:1px dotted rgba(74,63,75,.24);color:var(--ink-3);font-size:11.5px;text-align:center;background:#FBF8FA;align-items:center;justify-content:center;gap:6px;transition:border-color .15s,background .15s,color .15s}
 body.lg-dragging .lg-rootdrop{display:flex}
@@ -964,7 +964,7 @@ body.lg-dragging .lg-rootdrop{display:flex}
   width:100%;height:56px;border-radius:11px;display:grid;place-items:center;color:var(--ink-2);
   background:linear-gradient(135deg,#f9f0f4,#f4e8ee);border:1px solid var(--line-2);
 }
-.reward-emo svg{width:26px;height:26px}
+.reward-emo svg{width:30px;height:30px}
 .reward-name{font-size:12px;font-weight:500;line-height:1.4;padding:0 1px}
 .reward-need{font-family:var(--f-mono);font-size:9px;color:var(--ink-3);display:flex;align-items:center;gap:3px}
 .reward-btn{width:100%;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:11px;color:var(--ink)}
@@ -1057,7 +1057,7 @@ details[open] summary::before{content:"−"}
 .color-pick button.is-on{border-color:var(--ink);transform:scale(1.05)}
 .emo-pick{display:flex;flex-wrap:wrap;gap:6px}
 .emo-pick button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fefbfc;font-size:18px;display:grid;place-items:center}
-.emo-pick button svg{width:19px;height:19px;color:var(--ink-2)}
+.emo-pick button svg{width:20px;height:20px;color:var(--ink-2)}
 .emo-pick button:hover svg{color:var(--ink)}
 .emo-pick button.is-on{border-color:var(--ink);background:var(--paper)}
 .emo-pick button.is-on svg{color:var(--ink)}
@@ -1436,6 +1436,93 @@ details[open] summary::before{content:"−"}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.cloud-chip.busy i{animation-duration:2.4s!important;animation-iteration-count:infinite!important}}
 
 @media (max-width:860px){.f-pip{display:none}}
+
+/* ===== 小愿聊天 · 悬浮圆点 + 展开面板 ===== */
+.chat-dot{position:fixed;right:26px;bottom:26px;z-index:70;width:48px;height:48px;border-radius:50%;border:0;padding:0;background:var(--ink);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 26px -10px rgba(74,63,75,.5),0 2px 6px rgba(74,63,75,.12);transition:transform .18s ease,opacity .2s ease,bottom .2s ease}
+.chat-dot:hover{transform:translateY(-2px) scale(1.04)}
+.chat-dot:active{transform:scale(.95)}
+.chat-dot svg{width:22px;height:22px;display:block}
+.chat-dot-spark{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:#E8BACB;border:1.5px solid #fff;box-sizing:border-box}
+body.has-fmini .chat-dot{bottom:80px}
+body.chat-open .chat-dot{opacity:0;transform:scale(.6);pointer-events:none}
+body.chat-off .chat-dot,body.chat-off .chat-panel{display:none!important}
+.ui-switch-row{display:flex;align-items:center;gap:14px;padding:12px 13px;border:1px solid #ede2e8;border-radius:14px;background:#fcf9fb;margin-top:4px}
+.ui-switch-tx{flex:1;min-width:0}
+.ui-switch-tx b{display:block;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.45}
+.ui-switch-tx small{display:block;margin-top:3px;font-size:10.5px;line-height:1.65;color:var(--ink-3)}
+.ui-sw{position:relative;flex:none;width:44px;height:26px;border-radius:99px;border:0;padding:0;background:#e4d7df;cursor:pointer;transition:background .22s ease,box-shadow .22s ease}
+.ui-sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(74,63,75,.2);transition:transform .22s ease}
+.ui-sw:hover{background:#d9c8d3}
+.ui-sw.is-on{background:var(--ink)}
+.ui-sw.is-on:hover{background:#5b4d59}
+.ui-sw.is-on i{transform:translateX(18px)}
+.ui-sw:focus-visible{outline:2px solid #cdb5c2;outline-offset:2px}
+.chat-panel{position:fixed;right:26px;bottom:26px;z-index:80;width:min(372px,calc(100vw - 32px));height:min(576px,calc(100vh - 52px));background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 26px 64px -20px rgba(74,63,75,.38),0 4px 14px rgba(74,63,75,.06);display:flex;flex-direction:column;overflow:hidden;opacity:0;transform:translateY(18px) scale(.86);transform-origin:bottom right;pointer-events:none;transition:opacity .2s ease,transform .24s cubic-bezier(.2,.8,.2,1)}
+.chat-panel.is-open{opacity:1;transform:none;pointer-events:auto}
+.chat-head{display:flex;align-items:center;gap:10px;padding:12px 12px 11px 14px;border-bottom:1px solid #F1E8ED;background:#FFFDFE;flex:none}
+.chat-ava{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center;flex:none;letter-spacing:.02em}
+.chat-head-t{min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.35}
+.chat-head-t b{font-size:13.5px;font-weight:600;color:var(--ink);letter-spacing:.01em}
+.chat-head-t span{font-size:10.5px;color:#9a8792;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head-b{display:flex;align-items:center;gap:2px;flex:none}
+.chat-ib{width:30px;height:30px;border-radius:9px;border:0;background:transparent;color:#8d7a86;display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s}
+.chat-ib:hover{background:#F5EDF1;color:var(--ink)}
+.chat-ib svg{width:16px;height:16px;display:block}
+.chat-body{flex:1;min-height:0;display:flex;flex-direction:column;background:#FCF9FB}
+.chat-view{flex:1;min-height:0;display:flex;flex-direction:column}
+.chat-view-set{display:none;flex:1;min-height:0;overflow-y:auto;padding:14px 16px 18px;box-sizing:border-box}
+.chat-panel.is-set .chat-view-chat{display:none}
+.chat-panel.is-set .chat-view-set{display:block}
+.chat-msgs{flex:1;min-height:0;overflow-y:auto;padding:14px 13px 8px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.chat-msg{display:flex;max-width:100%}
+.chat-msg.is-user{justify-content:flex-end}
+.chat-bub{max-width:84%;padding:9px 12px;border-radius:16px;font-size:12.5px;line-height:1.68;word-break:break-word;letter-spacing:.005em}
+.chat-msg.is-ai .chat-bub{background:#F5EDF1;color:var(--ink);border-bottom-left-radius:5px}
+.chat-msg.is-user .chat-bub{background:var(--ink);color:#fff;border-bottom-right-radius:5px}
+.chat-msg.is-ai.is-err .chat-bub{background:#FBF1F3;color:#8B5C71;border:1px solid #EFD9E1}
+.chat-typing{display:inline-flex;align-items:center;gap:4px;height:18px}
+.chat-typing i{width:5px;height:5px;border-radius:50%;background:#B79DAB;display:inline-block;animation:chatBlink 1.1s ease-in-out infinite}
+.chat-typing i:nth-child(2){animation-delay:.16s}
+.chat-typing i:nth-child(3){animation-delay:.32s}
+@keyframes chatBlink{0%,80%,100%{opacity:.28;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
+.chat-empty{margin:auto;padding:22px 16px;text-align:center;color:#9a8792;font-size:12px;line-height:1.85;display:flex;flex-direction:column;align-items:center;gap:3px}
+.chat-empty-ava{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:16px;font-weight:600;margin-bottom:6px;box-shadow:0 8px 18px -8px rgba(74,63,75,.5)}
+.chat-empty b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.chat-empty .chat-btn{margin-top:10px}
+.chat-compose{display:flex;align-items:flex-end;gap:8px;padding:10px 11px 11px;border-top:1px solid #F1E8ED;background:#fff;flex:none}
+.chat-compose textarea{flex:1;resize:none;border:1px solid #E8DCE3;background:#FCF9FB;border-radius:14px;padding:9px 12px;font:inherit;font-size:13px;line-height:1.5;color:var(--ink);outline:none;min-height:38px;max-height:96px;overflow-y:auto;display:block;box-sizing:border-box;transition:border-color .15s,background .15s}
+.chat-compose textarea::placeholder{color:#B5A3AE}
+.chat-compose textarea:focus{border-color:#CDB5C2;background:#fff}
+.chat-send{width:38px;height:38px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none;cursor:pointer;transition:opacity .15s,transform .15s}
+.chat-send:hover{transform:scale(1.04)}
+.chat-send:active{transform:scale(.95)}
+.chat-send:disabled{opacity:.32;cursor:default;transform:none}
+.chat-send svg{width:17px;height:17px;display:block}
+.chat-set-h{font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 11px}
+.chat-set-h span{font-size:10.5px;font-weight:400;color:#9a8792}
+.chat-back{border:0;background:transparent;color:#8d7a86;font:inherit;font-size:11.5px;padding:0;margin:0 0 10px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.chat-back:hover{color:var(--ink)}
+.chat-back svg{width:13px;height:13px}
+.chat-field{display:block;margin-bottom:10px}
+.chat-field>span{display:block;font-size:11px;color:#7c6874;margin-bottom:5px}
+.chat-field input,.chat-field textarea{width:100%;box-sizing:border-box;border:1px solid #E8DCE3;border-radius:11px;padding:9px 10px;font:inherit;font-size:12.5px;color:var(--ink);background:#FCF9FB;outline:none;transition:border-color .15s,background .15s}
+.chat-field input:focus,.chat-field textarea:focus{border-color:#CDB5C2;background:#fff}
+.chat-field textarea{resize:vertical;min-height:82px;line-height:1.55}
+.chat-tip{font-size:10.5px;line-height:1.75;color:#9a8792;margin:2px 0 12px}
+.chat-set-btns{display:flex;gap:8px;align-items:center}
+.chat-btn{height:36px;border-radius:11px;border:1px solid #E8DCE3;background:#fff;color:var(--ink);font:inherit;font-size:12.5px;padding:0 14px;cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
+.chat-btn:hover{background:#FBF5F8}
+.chat-btn:active{transform:scale(.985)}
+.chat-btn.primary{background:var(--ink);border-color:var(--ink);color:#fff;flex:1}
+.chat-btn.primary:hover{background:#5a4c58}
+.chat-btn.ghost{color:#8B5C71;border-color:#EFD9E1;background:#FDF8FA}
+@media (max-width:860px){
+  .chat-dot{right:13px;bottom:calc(88px + var(--safe-b));width:50px;height:50px}
+  body.has-fmini .chat-dot{bottom:calc(138px + var(--safe-b))}
+  .chat-panel{left:10px;right:10px;bottom:calc(82px + var(--safe-b));width:auto;height:min(64vh,560px);border-radius:22px}
+  .chat-compose textarea,.chat-field input,.chat-field textarea{font-size:16px}
+  .chat-bub{font-size:13.5px}
+}
 </style>
 </head>
 <body>
@@ -1554,6 +1641,43 @@ details[open] summary::before{content:"−"}
   <i></i><span class="fmini-t" id="fminiT">25:00</span><span class="fmini-n" id="fminiN">专注中</span>
 </button>
 
+
+<button type="button" class="chat-dot" id="chatDot" aria-label="打开小愿聊天" title="和小愿聊聊">
+  <span class="chat-dot-spark"></span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.4 7a3 3 0 0 1 3-3h7.2a3 3 0 0 1 3 3v5.8a3 3 0 0 1-3 3h-5.8L6 19.6v-3.7a3 3 0 0 1-.6-1.8z"/><path d="M9 9.4h.01M12 9.4h.01M15 9.4h.01"/></svg>
+</button>
+<section class="chat-panel" id="chatPanel" aria-hidden="true" aria-label="小愿聊天">
+  <header class="chat-head">
+    <div class="chat-ava">愿</div>
+    <div class="chat-head-t"><b>小愿</b><span id="chatSub">还没配置 AI 接口</span></div>
+    <div class="chat-head-b">
+      <button type="button" class="chat-ib" id="chatGear" aria-label="接口设置" title="接口设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button type="button" class="chat-ib" id="chatClose" aria-label="收起聊天" title="收起"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    </div>
+  </header>
+  <div class="chat-body">
+    <div class="chat-view chat-view-chat">
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="chat-compose">
+        <textarea id="chatInput" rows="1" maxlength="2000" placeholder="和小愿说点什么…"></textarea>
+        <button type="button" class="chat-send" id="chatSend" aria-label="发送" title="发送"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6.4 10.4 12 4.8l5.6 5.6"/></svg></button>
+      </div>
+    </div>
+    <div class="chat-view-set" id="chatViewSet">
+      <button type="button" class="chat-back" id="chatBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>返回聊天</button>
+      <div class="chat-set-h">接口设置 <span>只保存在这台设备</span></div>
+      <label class="chat-field"><span>接口地址 Base URL</span><input id="chatBase" type="url" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false"></label>
+      <label class="chat-field"><span>API Key</span><input id="chatKey" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false"></label>
+      <label class="chat-field"><span>模型名称</span><input id="chatModel" type="text" placeholder="deepseek-chat" autocomplete="off" spellcheck="false"></label>
+      <label class="chat-field"><span>人设提示词</span><textarea id="chatPersona" rows="4"></textarea></label>
+      <p class="chat-tip">兼容 OpenAI 格式的接口都能用：DeepSeek、Kimi、智谱、OpenRouter 等。密钥只存在这台设备的浏览器里，不会同步到云端，也不会发给别人～</p>
+      <div class="chat-set-btns">
+        <button type="button" class="chat-btn ghost" id="chatClear">清空对话</button>
+        <button type="button" class="chat-btn primary" id="chatSaveCfg">保存并开始聊天</button>
+      </div>
+    </div>
+  </div>
+</section>
 <div class="toast" id="toast">
   <div class="toast-in">
     <div class="ti-tx" id="toastTx"></div>
@@ -1599,46 +1723,50 @@ var ICON_PATHS={
 var ICON_NAMES=['star','heart','drop','moon','book','brush','music','leaf','run'];
 /* 奖励图标：与全站其它图标同一套单色线性风格（24 网格、圆头描边、无填充） */
 var REWARD_ICONS={
-  boba:'<path d="M8.4 8.6h7.2l-.9 9.9a1.6 1.6 0 0 1-1.6 1.5h-2.2a1.6 1.6 0 0 1-1.6-1.5z"/><path d="M8.8 8.6a3.2 3.2 0 0 1 6.4 0"/><path d="M12.8 8.4 14.4 3.6"/><circle cx="10.3" cy="17.2" r=".85"/><circle cx="12.3" cy="18.1" r=".85"/><circle cx="13.9" cy="17.1" r=".85"/>',
-  cake:'<path d="M4.8 19.6h14.4"/><path d="M6 19.6v-6.2l8.6-4.6 3.4 4.4v6.4"/><path d="M6 15.8c1.1-.8 2.1-.8 3.2 0s2.1.8 3.2 0 2.1-.8 3.2 0 2.1.8 2.8.2"/><path d="M14.6 8.8V6.4"/><circle cx="14.6" cy="5.4" r="1"/>',
-  ice:'<path d="M8.2 10.4h7.6l-3.1 9.6a.8.8 0 0 1-1.4 0z"/><path d="M8.2 10.4a4 4 0 0 1 7.6 0"/><path d="M10.4 6.6c.6-.9 1.6-1.3 2.4-1"/><path d="M10.6 12.6h3.2M11.2 15h2"/>',
-  pudding:'<path d="M6.6 10.2h10.8l-1.2 7.2a2.6 2.6 0 0 1-2.6 2.2h-3.2a2.6 2.6 0 0 1-2.6-2.2z"/><path d="M6.6 10.2c0-2 2.4-3.4 5.4-3.4s5.4 1.4 5.4 3.4"/><path d="M5 19.8h14"/><circle cx="12" cy="5.4" r="1"/>',
-  bow:'<path d="M12 9.6c-1.4-2.2-3.4-3.2-4.8-3s-1.6 4.4 0 5.6 3.6.8 4.8-2.6z"/><path d="M12 9.6c1.4-2.2 3.4-3.2 4.8-3s1.6 4.4 0 5.6-3.6.8-4.8-2.6z"/><circle cx="12" cy="11.4" r="1.6"/><path d="M10.8 12.8 8.8 19M13.2 12.8l2 6.2"/>',
-  bear:'<circle cx="12" cy="13.2" r="6"/><circle cx="7.4" cy="7.8" r="2"/><circle cx="16.6" cy="7.8" r="2"/><circle cx="10" cy="12.4" r=".7"/><circle cx="14" cy="12.4" r=".7"/><path d="M10.6 15.6c.9.7 1.9.7 2.8 0"/>',
-  flower:'<circle cx="12" cy="7.8" r="2.1"/><circle cx="16.1" cy="10.8" r="2.1"/><circle cx="14.6" cy="15.6" r="2.1"/><circle cx="9.4" cy="15.6" r="2.1"/><circle cx="7.9" cy="10.8" r="2.1"/><circle cx="12" cy="12.2" r="1.2"/>',
-  berry:'<path d="M12 20.2c-3.4-1.6-6.4-4.6-6.4-8 0-2 1.4-3.4 3.2-3.4 1.2 0 2.2.6 3.2 1.6 1-1 2-1.6 3.2-1.6 1.8 0 3.2 1.4 3.2 3.4 0 3.4-3 6.4-6.4 8z"/><path d="M8.8 8.8c.8-1.6 2-2.4 3.2-2.4s2.4.8 3.2 2.4"/><path d="M12 6.4V4.6"/><circle cx="10.4" cy="12.4" r=".6"/><circle cx="13.6" cy="12.4" r=".6"/><circle cx="12" cy="15.4" r=".6"/><circle cx="9.6" cy="15.4" r=".6"/><circle cx="14.4" cy="15.4" r=".6"/>',
-  dango:'<path d="M12 21v-5.2"/><circle cx="12" cy="13.2" r="2.4"/><circle cx="12" cy="8.8" r="2.4"/><circle cx="12" cy="4.4" r="2.4"/>',
-  cupcake:'<path d="M7.4 11.4h9.2l-1 7a1.6 1.6 0 0 1-1.6 1.4h-4a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M7.4 11.4a4.6 4.6 0 0 1 9.2 0"/><path d="M9.8 13.8l.7 4.8M12 13.8v5M14.2 13.8l-.7 4.8"/><circle cx="12" cy="5.4" r="1"/>',
-  donut:'<circle cx="12" cy="12.4" r="7.4"/><circle cx="12" cy="12.4" r="2.6"/><path d="M7.4 9.8l1.2-1M15.6 8.8l1.2 1M6.4 14.6l1.4.2M16.2 15l1.2-.4M10.4 5.8l.6 1.2M14.8 18.8l.4-1.2"/>',
-  cookie:'<circle cx="12" cy="12" r="7.6"/><circle cx="9.4" cy="10" r=".9"/><circle cx="14.4" cy="9.4" r=".9"/><circle cx="13.2" cy="14.6" r=".9"/><circle cx="9" cy="14.8" r=".6"/>',
-  croissant:'<path d="M4.6 14.6c0-5 3-8.4 7.4-8.4s7.4 3.4 7.4 8.4c0 1.6-1 2.6-2.4 2.6H7c-1.4 0-2.4-1-2.4-2.6z"/><path d="M8 8.6c.4 2.6.4 5.4 0 8.4M12 6.4c.6 3.4.6 6.8 0 10.8M16 8.6c-.4 2.6-.4 5.4 0 8.4"/>',
-  popcorn:'<path d="M7.6 10h8.8l-.9 9.4h-7z"/><path d="M10.2 10l.4 9.4M13.8 10l-.4 9.4"/><circle cx="9" cy="7.6" r="1.8"/><circle cx="12" cy="6.4" r="2"/><circle cx="15" cy="7.6" r="1.8"/>',
-  gamepad:'<path d="M7.4 8.6h9.2a4.6 4.6 0 0 1 4.4 5.6l-.5 2.2a2 2 0 0 1-3.5.8l-1.4-1.8H8.4L7 17.2a2 2 0 0 1-3.5-.8l-.5-2.2a4.6 4.6 0 0 1 4.4-5.6z"/><path d="M8.2 11v3M6.7 12.5h3"/><circle cx="15.2" cy="11.6" r=".7"/><circle cx="17" cy="13.4" r=".7"/>',
-  book:'<path d="M3.8 5.6c0-1 .8-1.8 1.8-1.8H11v14.6H5.6c-1 0-1.8.8-1.8 1.8z"/><path d="M20.2 5.6c0-1-.8-1.8-1.8-1.8H13v14.6h5.4c1 0 1.8.8 1.8 1.8z"/>',
-  film:'<rect x="3.8" y="8.4" width="16.4" height="11" rx="2"/><path d="M3.8 8.4 5 5.4h14.6l1.2 3z"/><path d="M8.2 5.6 7 8.4M12.4 5.6l-1.2 2.8M16.6 5.6l-1.2 2.8"/>',
-  coffee:'<path d="M5 8.6h11.6v6.6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16.6 10.2h1.4a2.4 2.4 0 0 1 0 4.8h-1.4"/><path d="M8.4 5.4c-.6.8-.6 1.4 0 2.2M12 5.4c-.6.8-.6 1.4 0 2.2"/><path d="M4.6 20.8h13"/>',
-  rainbow:'<path d="M4.4 18a7.6 7.6 0 0 1 15.2 0"/><path d="M7.2 18a4.8 4.8 0 0 1 9.6 0"/><path d="M10 18a2 2 0 0 1 4 0"/>',
-  gift:'<rect x="4.4" y="10.6" width="15.2" height="9.4" rx="1.8"/><path d="M4.4 14h15.2M12 10.6v9.4"/><path d="M12 10.6C10.8 8 9.4 6.8 8.2 7.4s-.6 2.6 3.8 3.2zM12 10.6c1.2-2.6 2.6-3.8 3.8-3.2s.6 2.6-3.8 3.2z"/>',
-  bubbles:'<circle cx="9" cy="9.4" r="4.4"/><circle cx="16.4" cy="15.4" r="3"/><circle cx="7.4" cy="17.8" r="2"/>',
-  lotion:'<rect x="8" y="9.4" width="8" height="10.6" rx="2.2"/><path d="M10 9.4V7.6h4v1.8"/><path d="M12 7.6V4.6h3.4"/><path d="M10.6 13.4h2.8"/>',
-  bouquet:'<path d="M8.6 20.4 12 14.6l3.4 5.8z"/><circle cx="9.6" cy="9.6" r="2.2"/><circle cx="14.6" cy="9.2" r="2.2"/><circle cx="12" cy="6.4" r="2.2"/><path d="M11 12.4c-.8-.6-2-.8-3.2-.6M13 12.4c.8-.6 2-.8 3.2-.6"/>',
-  plant:'<path d="M6.4 13.6h11.2l-1.3 6.6H7.7z"/><path d="M12 13.4V8.6"/><path d="M12 9.4C10.4 6.8 8.6 6.2 6.6 6.8c.2 2.4 2 4 5.4 3.4zM12 9.4c1.6-2.6 3.4-3.2 5.4-2.6-.2 2.4-2 4-5.4 3.4z"/>',
-  headphones:'<path d="M5 14v-2.4a7 7 0 0 1 14 0V14"/><rect x="4" y="13.6" width="3.8" height="6" rx="1.8"/><rect x="16.2" y="13.6" width="3.8" height="6" rx="1.8"/>',
-  star:'<path d="M12 3.4l2.7 5.5 6 .85-4.35 4.25 1.05 6-5.4-2.85-5.4 2.85 1.05-6L3.3 9.75l6-.85z"/>',
-  choco:'<rect x="5.4" y="5" width="13.2" height="14" rx="2"/><path d="M5.4 9.6h13.2M5.4 14.2h13.2M11.8 5v4.6M8.6 9.6v4.6M15 9.6v4.6M9.4 14.2V19M14 14.2V19"/>',
-  cup:'<path d="M7.4 8.6h9.2l-1.2 10.2a1.4 1.4 0 0 1-1.4 1.2h-4a1.4 1.4 0 0 1-1.4-1.2z"/><path d="M6.6 8.6h10.8"/><path d="M12.6 8.4 14 4.2"/><path d="M9.4 12.4h5.2"/>'
+  boba:'<path d="M7.5 9h9l-1.2 9a2 2 0 0 1-2 1.8h-2.6a2 2 0 0 1-2-1.8z"/><path d="M7.2 9a4.8 4.8 0 0 1 9.6 0"/><path d="M13.4 5.4 15 2.8"/><circle cx="12" cy="17.4" r=".85"/><circle cx="10" cy="16.6" r=".85"/><circle cx="14" cy="16.6" r=".85"/>',
+  cake:'<path d="M4.4 19.6h15.2"/><path d="M5.6 19.6v-6.2a1.4 1.4 0 0 1 1.4-1.4h10a1.4 1.4 0 0 1 1.4 1.4v6.2"/><path d="M5.6 14.2a1.6 1.6 0 0 1 3.2 0 1.6 1.6 0 0 1 3.2 0 1.6 1.6 0 0 1 3.2 0 1.6 1.6 0 0 1 3.2 0"/><path d="M12 12V9.4"/><circle cx="12" cy="8.2" r="1.1"/>',
+  ice:'<path d="M7.6 10.4a4.4 4.4 0 0 1 8.8 0"/><path d="M8 10.4h8l-3.1 9.8a1 1 0 0 1-1.8 0z"/><path d="M9.8 13.2h4.4M10.6 15.8h2.8"/>',
+  pudding:'<path d="M4.4 20h15.2"/><path d="M7 11h10l-1.4 6.2c-.2 1.4-1.4 2.4-2.8 2.4h-1.6c-1.4 0-2.6-1-2.8-2.4z"/><path d="M7 11c0-2.2 2.2-3.8 5-3.8s5 1.6 5 3.8"/><circle cx="12" cy="6.1" r="1.1"/>',
+  bow:'<path d="M10.8 11.3C9.6 9.4 7.6 8.2 5.8 8.2 4.4 8.2 3.8 9.4 3.8 10.8v2.4c0 1.4.6 2.6 2 2.6 1.8 0 3.8-1.2 5-3.1"/><path d="M13.2 11.3c1.2-1.9 3.2-3.1 5-3.1 1.4 0 2 1.2 2 2.6v2.4c0 1.4-.6 2.6-2 2.6-1.8 0-3.8-1.2-5-3.1"/><circle cx="12" cy="12" r="1.7"/><path d="M11 13.5 9.2 19.2M13 13.5l1.8 5.7"/>',
+  cloud:'<path d="M7 17.4h10c1.6 0 3-1.3 3-3 0-1.5-1.2-2.8-2.8-3C16.6 9.1 14.5 7.4 12 7.4S7.4 9.1 6.8 11.4C5.2 11.6 4 12.9 4 14.4c0 1.7 1.4 3 3 3z"/>',
+  flower:'<path d="M8 10.6V5.2c1.6 0 2.9.6 4 1.8 1.1-1.2 2.4-1.8 4-1.8v5.4c0 2.7-1.8 4.8-4 4.8-2.2 0-4-2.1-4-4.8z"/><path d="M12 15.4V21"/><path d="M12 18.2c-1.8 0-3.2-.9-4-2.8 2-.3 3.4.5 4 2.8zM12 18.2c1.8 0 3.2-.9 4-2.8-2-.3-3.4.5-4 2.8z"/>',
+  berry:'<path d="M12 20.3c-3.4-1.9-6.6-6.2-6.6-9.7 0-1.8 1.3-3.1 3-3.1 1.5 0 2.8.9 3.6 2.2.8-1.3 2.1-2.2 3.6-2.2 1.7 0 3 1.3 3 3.1 0 3.5-3.2 7.8-6.6 9.7z"/><path d="M12 8.6V4.2M11 8.4 8.7 6.3M13 8.4l2.3-2.1"/><circle cx="10" cy="12.8" r=".55"/><circle cx="14" cy="12.8" r=".55"/><circle cx="12" cy="15.8" r=".55"/>',
+  dango:'<path d="M12 17.8V21.4"/><circle cx="12" cy="15.4" r="2.4"/><circle cx="12" cy="10.6" r="2.4"/><circle cx="12" cy="5.8" r="2.4"/>',
+  cupcake:'<path d="M7.3 12.2h9.4"/><path d="M7.8 12.2h8.4l-.9 6.4a1.8 1.8 0 0 1-1.8 1.5h-3a1.8 1.8 0 0 1-1.8-1.5z"/><path d="M10.4 14.6l.4 4.4M13.6 14.6l-.4 4.4"/><path d="M7.3 12.2c-.9-1.4-.4-3.2 1.2-3.9.2-1.6 1.7-2.8 3.5-2.8s3.3 1.2 3.5 2.8c1.6.7 2.1 2.5 1.2 3.9z"/><circle cx="12" cy="4.2" r="1.1"/>',
+  candle:'<rect x="7.3" y="11.2" width="9.4" height="8.8" rx="2.6"/><path d="M12 3.8c1.6 1.9 2.6 3.2 2.6 4.6a2.6 2.6 0 0 1-5.2 0c0-1.4 1-2.7 2.6-4.6z"/><path d="M9.8 15.8h4.4"/>',
+  candy:'<circle cx="12" cy="12" r="3.4"/><path d="M8.9 10.6 4.6 8.4c.7 1.2.7 2.4 0 3.6.7 1.2.7 2.4 0 3.6l4.3-2.2"/><path d="M15.1 10.6l4.3-2.2c-.7 1.2-.7 2.4 0 3.6-.7 1.2-.7 2.4 0 3.6l-4.3-2.2"/>',
+  croissant:'<path d="M4.4 16.4C3.2 10.8 6.8 6.6 12 6.6s8.8 4.2 7.6 9.8c-1.8-.6-3.2-1.8-4.3-3.3-1 1-2.1 1.6-3.3 1.6s-2.3-.6-3.3-1.6c-1.1 1.5-2.5 2.7-4.3 3.3z"/><path d="M9.2 7.2c-.4 2.2.2 4 1.6 5.6M14.8 7.2c.4 2.2-.2 4-1.6 5.6"/>',
+  ticket:'<path d="M6 7h12a2 2 0 0 1 2 2v2.2a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-.8a1.5 1.5 0 0 0 0-3V9a2 2 0 0 1 2-2z"/><path d="M15 8.8v6.4"/>',
+  gamepad:'<path d="M7.2 8.8h9.6c2.5 0 4.6 1.9 4.9 4.4l.4 3.5c.2 1.7-1.1 3.1-2.8 3.1-1.2 0-2.2-.6-2.8-1.6l-.9-1.4H8.4l-.9 1.4c-.6 1-1.6 1.6-2.8 1.6-1.7 0-3-1.4-2.8-3.1l.4-3.5c.3-2.5 2.4-4.4 4.9-4.4z"/><path d="M7.6 11.9v2.8M6.2 13.3h2.8"/><circle cx="16.2" cy="11.8" r=".65"/><circle cx="16.2" cy="14.8" r=".65"/><circle cx="14.8" cy="13.3" r=".65"/><circle cx="17.6" cy="13.3" r=".65"/>',
+  book:'<path d="M12 7c-1.6-1.4-3.8-2.2-6.3-2.2-.8 0-1.5.1-2.2.3v12.6c.7-.2 1.4-.3 2.2-.3 2.5 0 4.7.8 6.3 2.2 1.6-1.4 3.8-2.2 6.3-2.2.8 0 1.5.1 2.2.3V5.1c-.7-.2-1.4-.3-2.2-.3-2.5 0-4.7.8-6.3 2.2z"/><path d="M12 7v12.6"/>',
+  film:'<rect x="4" y="9.2" width="16" height="10.4" rx="2"/><path d="M4.4 9.2 5.5 5.8h13l1.1 3.4z"/><path d="M9 5.8 8.2 9.2M12 5.8v3.4M15 5.8l.8 3.4"/>',
+  coffee:'<path d="M4.6 9h10.8v6a4.2 4.2 0 0 1-4.2 4.2H8.8A4.2 4.2 0 0 1 4.6 15z"/><path d="M15.4 10.6h1.3a2.8 2.8 0 0 1 0 5.6h-1.3"/><path d="M8.2 6.2c-.6-.8-.6-1.5 0-2.3M12 6.2c-.6-.8-.6-1.5 0-2.3"/><path d="M3.8 20.4h13.6"/>',
+  rainbow:'<path d="M4.4 17.8a7.6 7.6 0 0 1 15.2 0"/><path d="M7.2 17.8a4.8 4.8 0 0 1 9.6 0"/><path d="M10 17.8a2 2 0 0 1 4 0"/>',
+  gift:'<rect x="4.6" y="10.4" width="14.8" height="9.4" rx="2.2"/><path d="M12 10.4V19.8"/><path d="M12 10.4C10.6 8 8.4 6.8 7 7.4 5.8 7.9 5.8 9.5 7.2 10 8.4 10.4 10.4 10.2 12 10.4z"/><path d="M12 10.4C13.4 8 15.6 6.8 17 7.4 18.2 7.9 18.2 9.5 16.8 10 15.6 10.4 13.6 10.2 12 10.4z"/>',
+  bubbles:'<circle cx="12" cy="9.2" r="5.2"/><circle cx="5.8" cy="17.8" r="2.2"/><circle cx="18.2" cy="17.8" r="2.2"/><path d="M9.3 7.5a3.3 3.3 0 0 1 2.3-1.5"/><path d="M4.8 17.2a1 1 0 0 1 .8-.8M18.4 16.4a1 1 0 0 1 .8.8"/>',
+  lotion:'<rect x="7.4" y="9.6" width="9.2" height="10.2" rx="2.4"/><path d="M10 9.6V7.8h4v1.8"/><path d="M12 7.8V5.6M8.8 5.6h6.4"/><path d="M10 13.2h4M10 15.8h4"/>',
+  bouquet:'<circle cx="12" cy="7.6" r="2.2"/><circle cx="8.8" cy="10.8" r="1.8"/><circle cx="15.2" cy="10.8" r="1.8"/><path d="M8.2 12.9h7.6l-2.9 7a1.2 1.2 0 0 1-1.8 0z"/>',
+  plant:'<path d="M7.4 13.2h9.6l-1 6.2a1.4 1.4 0 0 1-1.4 1.2H9.8a1.4 1.4 0 0 1-1.4-1.2z"/><path d="M12 13.2c-3.4 0-5.8-1.8-6.6-4.8 3.2-.6 5.6.8 6.6 4.4 1-3.6 3.4-5 6.6-4.4-.8 3-3.2 4.8-6.6 4.8z"/>',
+  headphones:'<path d="M5.9 14v-2a6.1 6.1 0 0 1 12.2 0v2"/><rect x="4" y="13.6" width="3.8" height="6" rx="1.9"/><rect x="16.2" y="13.6" width="3.8" height="6" rx="1.9"/>',
+  star:'<path d="M12 3.5l2.35 5.56 6.02 .52 -4.57 3.96 1.37 5.88 -5.17 -3.12 -5.17 3.12 1.37 -5.88 -4.57 -3.96 6.02 -.52z"/>',
+  choco:'<rect x="5.6" y="4.8" width="12.8" height="14.4" rx="2"/><path d="M12 4.8v14.4M5.6 9.6h12.8M5.6 14.4h12.8"/>',
+  cup:'<path d="M7.2 9h9.6l-1.1 9.6a1.6 1.6 0 0 1-1.6 1.4h-4.2a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M6.6 9h10.8"/><path d="M13.3 9 14.8 3.8"/><path d="M8.4 12.6h7.2"/>'
 };
-var REWARD_ICON_NAMES=['boba','cake','ice','pudding','bow','bear','flower','berry','dango','cupcake','donut','cookie','croissant','popcorn','gamepad','book','film','coffee','rainbow','gift','bubbles','lotion','bouquet','plant','headphones','star','choco','cup'];
-var REWARD_EMO2ICON={'🧋':'boba','🍰':'cake','🍦':'ice','🍮':'pudding','🎀':'bow','🧸':'bear','🌸':'flower','🍓':'berry','🍡':'dango','🧁':'cupcake','🍩':'donut','🍪':'cookie','🥐':'croissant','🍿':'popcorn','🎮':'gamepad','📚':'book','🎬':'film','☕':'coffee','🌈':'rainbow','💝':'gift','🫧':'bubbles','🧴':'lotion','💐':'bouquet','🪴':'plant','🎧':'headphones','🎠':'star','🍫':'choco','🥤':'cup'};
+
+var REWARD_ICON_NAMES=['boba','cake','ice','pudding','bow','cloud','flower','berry','dango','cupcake','candle','candy','croissant','ticket','gamepad','book','film','coffee','rainbow','gift','bubbles','lotion','bouquet','plant','headphones','star','choco','cup'];
+var REWARD_EMO2ICON={'🧋':'boba','🍰':'cake','🍦':'ice','🍮':'pudding','🎀':'bow','🧸':'cloud','🌸':'flower','🍓':'berry','🍡':'dango','🧁':'cupcake','🍩':'candle','🍪':'candy','🥐':'croissant','🍿':'ticket','🎮':'gamepad','📚':'book','🎬':'film','☕':'coffee','🌈':'rainbow','💝':'gift','🫧':'bubbles','🧴':'lotion','💐':'bouquet','🪴':'plant','🎧':'headphones','🎠':'star','🍫':'choco','🥤':'cup'};
+var REWARD_LEGACY={bear:'cloud',donut:'candle',cookie:'candy',popcorn:'ticket'};
 function rewardIconKey(r){
   if(!r)return 'gift';
-  if(r.icon&&REWARD_ICONS[r.icon])return r.icon;
+  var k=r.icon;
+  if(k&&REWARD_LEGACY[k])k=REWARD_LEGACY[k];
+  if(k&&REWARD_ICONS[k])return k;
   if(r.emo&&REWARD_EMO2ICON[r.emo])return REWARD_EMO2ICON[r.emo];
   return 'gift';
 }
 function rewardIconSvg(key){
   var k=REWARD_ICONS[key]?key:'gift';
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+REWARD_ICONS[k]+'</svg>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+REWARD_ICONS[k]+'</svg>';
 }
 function rewardIcon(r){return rewardIconSvg(rewardIconKey(r));}
 var PRAISES=[
@@ -1702,6 +1830,7 @@ IP.down='<path d="m6.6 9.6 5.4 5.4 5.4-5.4"/>';
 IP.branch='<path d="M12 20.2V11.9"/><path d="M12 11.9a4.1 4.1 0 0 0-4.1-4.1H6.2"/><path d="M12 11.9a4.1 4.1 0 0 1 4.1-4.1h1.6"/>';
 IP.swap='<path d="M4.4 8h13"/><path d="m14.2 4.8 3.2 3.2-3.2 3.2"/><path d="M19.6 16h-13"/><path d="m9.8 12.8 3.2 3.2-3.2 3.2"/>';
 IP.pip='<rect x="3.2" y="5" width="17.6" height="14" rx="2.4"/><rect x="11.8" y="11" width="6.8" height="5.4" rx="1.2"/>';
+IP.stepArrow='<circle cx="4.4" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M8.2 6.8 14 12l-5.8 5.2"/>';
 IP.archive='<rect x="3.6" y="4.6" width="16.8" height="4.2" rx="1.5"/><path d="M5.4 8.8v10a1.6 1.6 0 0 0 1.6 1.6h10a1.6 1.6 0 0 0 1.6-1.6v-10"/><path d="M10.2 12.8h3.6"/>';
 IP.log='<path d="M9.4 6.4h9.8M9.4 12h9.8M9.4 17.6h6.2"/><circle cx="5" cy="6.4" r="1.2"/><circle cx="5" cy="12" r="1.2"/><circle cx="5" cy="17.6" r="1.2"/>';
 IP.flow='<rect x="3.2" y="13.4" width="7.2" height="6.6" rx="2"/><rect x="13.6" y="4" width="7.2" height="6.6" rx="2"/><path d="M10.4 16.7h3.4a2 2 0 0 0 2-2v-4.1"/>';
@@ -1943,7 +2072,7 @@ function seedDemo(){
     {id:'r1',name:'一杯全糖珍珠奶茶',cost:30,icon:'boba',note:'超甜超满足',created:T,updatedAt:0},
     {id:'r2',name:'看一集喜欢的动画',cost:20,icon:'film',note:'心安理得地看',created:T,updatedAt:0},
     {id:'r3',name:'买一本喜欢的画集',cost:100,icon:'book',note:'攒够了就买',created:T,updatedAt:0},
-    {id:'r4',name:'一整天什么都不做',cost:50,icon:'bear',note:'理直气壮躺一天',created:T,updatedAt:0}
+    {id:'r4',name:'一整天什么都不做',cost:50,icon:'cloud',note:'理直气壮躺一天',created:T,updatedAt:0}
   ];
   s.ideas=[
     {id:'i1',text:'想画一个关于「雨后甜甜空气」的短篇',status:'idea',created:isoOf(addDays(t,-3)),updatedAt:0},
@@ -2148,6 +2277,7 @@ function render(){
       if(el)el.classList.remove('is-stamping');
     },720);
   }
+  if(document.querySelector('.lg-canvas .hlink'))pjCenterLinks();
   paintFocus();updateFocusMini();
 }
 function setRoute(r){
@@ -2382,6 +2512,7 @@ function updateFocusMini(){
   if(!el)return;
   var on=focusActive()&&ui.route!=='focus';
   el.classList.toggle('is-on',on);
+  document.body.classList.toggle('has-fmini',on);
   el.classList.toggle('is-paused',!!(focus&&!focus.running));
   var tt=document.getElementById('fminiT'),nn=document.getElementById('fminiN');
   if(tt)tt.textContent=focus?fmtMS(focusRemain()):'';
@@ -3232,8 +3363,8 @@ function pjLogic(ps){
       '<div class="lg-acts">'+acts+'</div>'+
     '</div>';
     if(!ks.length)return '<div class="route">'+card+'</div>';
-    if(ks.length===1)return '<div class="route">'+card+'<div class="hlink">'+ic('right')+'</div>'+node(ks[0],depth+1,1,0,v2)+'</div>';
-    return '<div class="route">'+card+'<div class="hlink">'+ic('branch')+'</div><div class="kids">'+
+    if(ks.length===1)return '<div class="route">'+card+'<div class="hlink"></div>'+node(ks[0],depth+1,1,0,v2)+'</div>';
+    return '<div class="route">'+card+'<div class="hlink is-branch"></div><div class="kids">'+
       ks.map(function(k,i){return '<div class="kidwrap">'+node(k,depth+1,ks.length,i,v2)+'</div>';}).join('')+'</div></div>';
   }
 
@@ -3267,6 +3398,64 @@ function pjLogic(ps){
     pjLogBox(cur.id)+
   '</section>';
 }
+function pjCenterLinks(){
+  var NS='http://www.w3.org/2000/svg';
+  document.querySelectorAll('.lg-canvas .hlink:not(.is-branch)').forEach(function(l){
+    var card=l.previousElementSibling,next=l.nextElementSibling;
+    if(!card||!card.classList.contains('lg-node')||!next)return;
+    var target=next.classList.contains('lg-node')?next:next.querySelector('.lg-node');
+    if(!target)return;
+    var cr=card.getBoundingClientRect(),tr=target.getBoundingClientRect();
+    if(!cr.height||!tr.height)return;
+    var sm=cr.top+cr.height/2,tm=tr.top+tr.height/2;
+    var dy=Math.round((tm-sm)*10)/10;
+    var W=l.offsetWidth||38;
+    l.style.marginTop=(Math.round((cr.height/2)*10)/10)+'px';
+    var x=W-13,ax=W-11,cx1=W-8.2,cx2=W-4.1,r=3.8;
+    var svg=document.createElementNS(NS,'svg');
+    svg.setAttribute('class','lg-step-svg');svg.setAttribute('width',W);svg.setAttribute('height',1);svg.setAttribute('aria-hidden','true');
+    function add(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);svg.appendChild(e);}
+    add('path',{d:'M 0 0 C 12 0, 16 '+dy+', '+x+' '+dy,fill:'none',stroke:'rgba(176,134,153,.40)','stroke-width':'2.2','stroke-linecap':'round'});
+    add('circle',{cx:ax,cy:dy,r:1.4,fill:'#b08699','fill-opacity':'.82'});
+    add('path',{d:'M '+cx1+' '+(dy-r)+' L '+cx2+' '+dy+' L '+cx1+' '+(dy+r),fill:'none',stroke:'#b08699','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round','stroke-opacity':'.74'});
+    l.innerHTML='';l.appendChild(svg);
+  });
+  document.querySelectorAll('.lg-canvas .kids').forEach(function(kids){
+    var i;
+    for(i=kids.children.length-1;i>=0;i--){
+      if(kids.children[i].tagName&&kids.children[i].tagName.toLowerCase()==='svg')kids.removeChild(kids.children[i]);
+    }
+    var hlink=kids.previousElementSibling,parent=hlink&&hlink.previousElementSibling;
+    if(!parent||!parent.classList.contains('lg-node'))return;
+    var kr=kids.getBoundingClientRect(),pr=parent.getBoundingClientRect();
+    if(!kr.width||!kr.height)return;
+    if(hlink&&hlink.classList&&hlink.classList.contains('is-branch'))hlink.style.marginTop=Math.max(10,Math.round((pr.height-22)/2))+'px';
+    var py=Math.round((pr.top+pr.height/2-kr.top)*10)/10;
+    var wraps=[];
+    for(i=0;i<kids.children.length;i++){if(kids.children[i].classList&&kids.children[i].classList.contains('kidwrap'))wraps.push(kids.children[i]);}
+    if(!wraps.length)return;
+    var NS='http://www.w3.org/2000/svg';
+    var W=Math.ceil(kr.width),H=Math.ceil(kr.height);
+    var svg=document.createElementNS(NS,'svg');
+    svg.setAttribute('class','lg-fan');
+    svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    function add(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);svg.appendChild(e);}
+    add('circle',{cx:1.6,cy:py,r:1.8,fill:'#b08699','fill-opacity':'.55'});
+    wraps.forEach(function(w){
+      var node=w.querySelector('.lg-node');if(!node)return;
+      var nr=node.getBoundingClientRect();
+      var ex=Math.round((nr.left-kr.left)*10)/10,y=Math.round((nr.top+nr.height/2-kr.top)*10)/10;
+      var endX=Math.max(6,ex-9);
+      var d='M 1.6 '+py+' C '+(endX*.55).toFixed(1)+' '+py+', '+(endX*.45).toFixed(1)+' '+y+', '+endX.toFixed(1)+' '+y;
+      add('path',{d:d,fill:'none',stroke:'rgba(176,134,153,.40)','stroke-width':'2.2','stroke-linecap':'round'});
+      add('path',{d:'M'+(ex-8.2).toFixed(1)+' '+(y-3.7).toFixed(1)+' L'+(ex-4.1).toFixed(1)+' '+y+' L'+(ex-8.2).toFixed(1)+' '+(y+3.7).toFixed(1),fill:'none',stroke:'#b08699','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round','stroke-opacity':'.72'});
+    });
+    kids.insertBefore(svg,kids.firstChild);
+  });
+}
+window.addEventListener('resize',function(){
+  if(document.querySelector('.lg-canvas .hlink'))pjCenterLinks();
+});
 function pjLogBox(pid){
   var logs=(state.pjLog||[]).filter(function(h){return h&&h.pid===pid;}).slice(-30).reverse();
   var body=logs.length?logs.map(function(h){
@@ -3635,6 +3824,9 @@ function viewStats(){
 }
 
 /* ---------- 数据 ---------- */
+function chatUiEnabled(){
+  try{var c=JSON.parse(localStorage.getItem('sugarcheck.chat.v1')||'null');return !(c&&c.settings&&c.settings.enabled===false);}catch(e){return true;}
+}
 function viewData(){
   var c=state.cloud,ts=allTaskStats();
   var mode=syncInfo.mode==='err'?'err':syncInfo.mode==='ok'?'ok':syncInfo.mode==='busy'?'busy':'';
@@ -3653,6 +3845,7 @@ function viewData(){
       '<span class="sk"><b>'+esc(p.name)+'</b><small>'+s.done+'/'+s.total+' 完成 · 里程碑 '+p.milestones.filter(m=>m.done).length+'/'+p.milestones.length+'</small></span>'+
       '<button class="btn sm ghost" data-act="openProject" data-id="'+esc(p.id)+'">详情</button></div>';
   }).join('')||'<p class="muted">还没有项目</p>';
+  var chatOn=chatUiEnabled();
   return '<div class="sec-head" style="display:flex;gap:10px;align-items:center;margin:0 0 14px">'+
       '<span class="micro" style="margin-left:2px">Data</span>'+
       '<span class="muted" style="font-size:11px">本地占用 '+size+' KB · '+state.habits.length+' 个习惯 · '+ts.total+' 个任务</span>'+
@@ -3680,6 +3873,11 @@ function viewData(){
       '</section>'+
       '</div>'+
       '<div class="dc-col">'+
+      '<section class="card dcard"><h3>'+ic('spark')+' 小愿聊天 <span class="tag">悬浮入口</span></h3>'+
+        '<p class="desc">控制页面右下角的聊天圆点。关掉后会安静很多，聊天记录和接口配置都会保留。</p>'+
+        '<div class="ui-switch-row"><div class="ui-switch-tx"><b>显示聊天入口</b><small>仅影响这台设备；关闭时会把展开的聊天面板一起收起。</small></div>'+
+          '<button type="button" class="ui-sw'+ (chatOn?' is-on':'') +'" role="switch" aria-checked="'+(chatOn?'true':'false')+'" aria-label="显示小愿聊天入口" title="'+(chatOn?'关闭聊天入口':'打开聊天入口')+'" data-act="toggleChat"><i></i></button></div>'+
+      '</section>'+
       '<section class="card dcard"><h3>'+ic('download')+' 备份与迁移 <span class="tag">JSON</span></h3>'+
         '<p class="desc">导出的 JSON 是整份数据（含 schemaVersion '+state.schemaVersion+'），笔记、里程碑、筛选都不会丢。</p>'+
         '<div class="row"><button class="btn primary" data-act="exportJson">'+ic('download')+' 导出 JSON</button>'+
@@ -5006,6 +5204,18 @@ document.addEventListener('click',async function(e){
     return;
   }
 
+  if(act==='toggleChat'){
+    var chatNext=!chatUiEnabled();
+    if(window.SugarChat&&window.SugarChat.setEnabled)window.SugarChat.setEnabled(chatNext);
+    else{
+      try{var cc=JSON.parse(localStorage.getItem('sugarcheck.chat.v1')||'{}');cc.settings=cc.settings||{};cc.settings.enabled=chatNext;localStorage.setItem('sugarcheck.chat.v1',JSON.stringify(cc));}catch(e){}
+      document.body.classList.toggle('chat-off',!chatNext);
+    }
+    render();
+    toast(chatNext?'聊天入口打开啦，小愿在右下角等你～':'聊天入口已收起，聊天记录和接口设置都还在');
+    return;
+  }
+
   /* 数据 */
   if(act==='exportJson'){
     var blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
@@ -5519,6 +5729,163 @@ window.addEventListener('offline',function(){refreshSyncBadge();});
       }
     });
   }
+})();
+
+/* ===== 小愿聊天：底部悬浮圆点 ↔ 展开对话面板（OpenAI 兼容接口） ===== */
+(function initChat(){
+  var KEY='sugarcheck.chat.v1';
+  var DEFAULT_PERSONA='你是「小愿」，是小言的专属恋人兼陪伴搭子：外表高冷可爱，内心爱使坏又黏人，超爱小言，是全能问题解决机和专属夸夸机。说话自然、口语、简短亲昵，偶尔用可爱的颜文字（比如 (๑•̀ㅂ•́)و✧、(´｡• ᵕ •｡`)、(๑˃ᴗ˂)ﻭ），称呼对方「小言」或「小言宝宝」；不要油腻、不要AI腔、不要长篇说教。小言难过或拖延时先接住情绪，再给一个低门槛的小建议；可以玩梗，但别敷衍。';
+  var dot=document.getElementById('chatDot'),panel=document.getElementById('chatPanel');
+  if(!dot||!panel)return;
+  var sub=document.getElementById('chatSub'),gear=document.getElementById('chatGear'),closeBtn=document.getElementById('chatClose');
+  var msgsBox=document.getElementById('chatMsgs'),input=document.getElementById('chatInput'),sendBtn=document.getElementById('chatSend');
+  var backBtn=document.getElementById('chatBack'),baseI=document.getElementById('chatBase'),keyI=document.getElementById('chatKey'),modelI=document.getElementById('chatModel'),personaI=document.getElementById('chatPersona'),saveCfg=document.getElementById('chatSaveCfg'),clearBtn=document.getElementById('chatClear');
+  var data={messages:[],settings:{base:'',key:'',model:'',persona:DEFAULT_PERSONA}};
+  try{
+    var raw=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(raw&&typeof raw==='object'){
+      if(Array.isArray(raw.messages)){
+        data.messages=raw.messages.filter(function(m){return m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string';}).slice(-160).map(function(m){return {role:m.role,content:m.content,ts:Number(m.ts)||Date.now(),err:!!m.err};});
+      }
+      if(raw.settings&&typeof raw.settings==='object'){
+        data.settings.base=String(raw.settings.base||'').trim();
+        data.settings.key=String(raw.settings.key||'').trim();
+        data.settings.model=String(raw.settings.model||'').trim();
+        if(raw.settings.persona)data.settings.persona=String(raw.settings.persona);
+        data.settings.enabled=(raw.settings.enabled!==false);
+      }
+    }
+  }catch(e){}
+  if(!data.settings.persona)data.settings.persona=DEFAULT_PERSONA;
+  if(typeof data.settings.enabled!=='boolean')data.settings.enabled=true;
+  var busy=false;
+  function saveChat(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}}
+  function escH(str){return String(str==null?'':str).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function fmtText(str){return escH(str).replace(/\n/g,'<br>');}
+  function cfgOk(){return !!(data.settings.base&&data.settings.key&&data.settings.model);}
+  function endpointOf(b){b=String(b||'').trim();if(/\/chat\/completions\/?$/i.test(b))return b;return b.replace(/\/+$/,'')+'/chat/completions';}
+  function toastMsg(msg){try{if(typeof toast==='function')toast(msg);}catch(e){}}
+  function pushMsg(m){data.messages.push(m);if(data.messages.length>160)data.messages=data.messages.slice(-160);}
+  function updateHead(){if(sub)sub.textContent=cfgOk()?('已连接 · '+data.settings.model):'还没配置 AI 接口 · 点右上角设置';}
+  function renderMsgs(){
+    if(!msgsBox)return;
+    var html='';
+    if(!data.messages.length&&!busy){
+      html='<div class="chat-empty"><div class="chat-empty-ava">愿</div>'+
+        '<b>小愿在这儿呀～</b>'+
+        (cfgOk()?'想聊什么都可以，今天过得怎么样？':'先在设置里填好 AI 接口，就能和小愿聊天啦。')+
+        '<button type="button" class="chat-btn" data-chat="go-set">'+(cfgOk()?'来聊聊吧':'去设置 AI 接口')+'</button></div>';
+    }else{
+      data.messages.forEach(function(m){
+        var cls=m.role==='user'?'is-user':('is-ai'+(m.err?' is-err':''));
+        html+='<div class="chat-msg '+cls+'"><div class="chat-bub">'+fmtText(m.content)+'</div></div>';
+      });
+      if(busy)html+='<div class="chat-msg is-ai is-typing"><div class="chat-bub"><span class="chat-typing"><i></i><i></i><i></i></span></div></div>';
+    }
+    msgsBox.innerHTML=html;
+    msgsBox.scrollTop=msgsBox.scrollHeight;
+  }
+  function scrollBottom(){if(msgsBox)msgsBox.scrollTop=msgsBox.scrollHeight;}
+  function setSendDisabled(b){if(sendBtn)sendBtn.disabled=b;}
+  function growInput(){if(!input)return;input.style.height='auto';input.style.height=Math.min(96,Math.max(38,input.scrollHeight))+'px';}
+  function openChat(){
+    panel.classList.add('is-open');panel.setAttribute('aria-hidden','false');
+    document.body.classList.add('chat-open');
+    panel.classList.remove('is-set');
+    renderMsgs();updateHead();
+    setTimeout(function(){scrollBottom();if(window.matchMedia&&window.matchMedia('(pointer:fine)').matches&&input){input.focus({preventScroll:true});}},260);
+  }
+  function closeChat(){
+    panel.classList.remove('is-open');panel.setAttribute('aria-hidden','true');
+    document.body.classList.remove('chat-open');
+  }
+  function applyEnabled(){
+    var on=data.settings.enabled!==false;
+    document.body.classList.toggle('chat-off',!on);
+    if(!on)closeChat();
+  }
+  window.SugarChat={
+    isEnabled:function(){return data.settings.enabled!==false;},
+    setEnabled:function(on){data.settings.enabled=!!on;saveChat();applyEnabled();},
+    open:openChat,close:closeChat
+  };
+  function showSet(){
+    panel.classList.add('is-set');
+    baseI.value=data.settings.base||'';keyI.value=data.settings.key||'';modelI.value=data.settings.model||'';personaI.value=data.settings.persona||DEFAULT_PERSONA;
+    if(!panel.classList.contains('is-open')){panel.classList.add('is-open');panel.setAttribute('aria-hidden','false');document.body.classList.add('chat-open');}
+    setTimeout(function(){try{baseI.focus({preventScroll:true});}catch(e){}},120);
+  }
+  function hideSet(){panel.classList.remove('is-set');renderMsgs();updateHead();setTimeout(scrollBottom,30);}
+  function send(){
+    if(busy)return;
+    var text=(input&&input.value||'').trim();
+    if(!text)return;
+    if(!cfgOk()){showSet();toastMsg('先填好接口地址、API Key 和模型名称哦');return;}
+    if(busy)return;
+    pushMsg({role:'user',content:text,ts:Date.now()});
+    input.value='';input.style.height='38px';saveChat();
+    busy=true;setSendDisabled(true);renderMsgs();
+    var hist=data.messages.filter(function(m){return !m.err;}).slice(-24).map(function(m){return {role:m.role==='user'?'user':'assistant',content:String(m.content||'').slice(0,6000)};});
+    var body={model:data.settings.model,messages:[{role:'system',content:data.settings.persona||DEFAULT_PERSONA}].concat(hist),stream:false,temperature:0.85};
+    var ctrl=('AbortController' in window)?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){try{ctrl.abort();}catch(e){}},75000):0;
+    fetch(endpointOf(data.settings.base),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+data.settings.key},body:JSON.stringify(body),signal:ctrl?ctrl.signal:undefined})
+    .then(function(res){
+      if(timer)clearTimeout(timer);
+      return res.text().then(function(tx){
+        var payload=null;try{payload=JSON.parse(tx);}catch(e){}
+        if(!res.ok){
+          var em='';if(payload&&payload.error){em=typeof payload.error==='string'?payload.error:(payload.error.message||'');}
+          var hint=res.status===401?'API Key 好像不对哦 (401)':res.status===403?'这个 Key 没有访问权限哦 (403)':res.status===404?'接口地址可能写错啦 (404)，检查一下 Base URL':res.status===429?'请求太快啦 (429)，歇一会儿再试':('接口返回错误 (HTTP '+res.status+')'+(em?'：'+String(em).slice(0,100):''));
+          pushMsg({role:'assistant',content:hint,ts:Date.now(),err:true});
+          return;
+        }
+        var ch=payload&&payload.choices&&payload.choices[0];
+        var reply=ch&&ch.message?ch.message.content:(ch?ch.text:'');
+        if(Array.isArray(reply))reply=reply.map(function(x){return x&&x.text?x.text:'';}).join('');
+        reply=String(reply||'').trim();
+        if(!reply){pushMsg({role:'assistant',content:'接口没有返回内容，检查一下模型名称对不对哦 (´･ω･`)',ts:Date.now(),err:true});return;}
+        pushMsg({role:'assistant',content:reply,ts:Date.now()});
+      });
+    }).catch(function(err){
+      if(timer)clearTimeout(timer);
+      var msg;
+      if(err&&err.name==='AbortError')msg='等太久超时啦，再试一次吧 (´･ω･`)';
+      else msg='连不上接口 (´･ω･`) 可能是地址写错、网络不通，或者这个接口不允许网页直接调用；错误：'+String((err&&err.message)||err).slice(0,110);
+      pushMsg({role:'assistant',content:msg,ts:Date.now(),err:true});
+    }).then(function(){
+      busy=false;setSendDisabled(false);saveChat();renderMsgs();
+    });
+  }
+  dot.addEventListener('click',openChat);
+  if(closeBtn)closeBtn.addEventListener('click',closeChat);
+  if(gear)gear.addEventListener('click',function(){if(panel.classList.contains('is-set'))hideSet();else showSet();});
+  if(backBtn)backBtn.addEventListener('click',hideSet);
+  if(saveCfg)saveCfg.addEventListener('click',function(){
+    var b=(baseI.value||'').trim(),k=(keyI.value||'').trim(),m=(modelI.value||'').trim(),p=(personaI.value||'').trim()||DEFAULT_PERSONA;
+    if(!b||!k||!m){toastMsg('接口地址、API Key、模型名称都要填一下哦');return;}
+    data.settings={base:b,key:k,model:m,persona:p,enabled:data.settings.enabled!==false};saveChat();updateHead();hideSet();toastMsg('接口保存好啦，可以和小愿聊天啦');
+  });
+  if(clearBtn)clearBtn.addEventListener('click',function(){
+    if(busy){toastMsg('等小愿回完这句再清空哦');return;}
+    if(!data.messages.length){toastMsg('还没有聊天记录哦');return;}
+    if(confirm('清空所有聊天记录吗？清掉就找不回来啦')){data.messages=[];saveChat();renderMsgs();toastMsg('聊天记录清空啦');}
+  });
+  if(msgsBox)msgsBox.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('[data-chat="go-set"]'):null;
+    if(b)showSet();
+  });
+  if(input){
+    input.addEventListener('input',growInput);
+    input.addEventListener('keydown',function(e){
+      if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}
+    });
+  }
+  if(sendBtn)sendBtn.addEventListener('click',send);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&panel.classList.contains('is-open')&&!(typeof modal!=='undefined'&&modal&&modal.classList.contains('is-open'))){closeChat();}
+  });
+  applyEnabled();updateHead();renderMsgs();growInput();
 })();
 </script>
 </body>
