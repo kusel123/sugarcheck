@@ -722,7 +722,7 @@ svg{display:block}
 .kidwrap{position:relative}
 .kidwrap:before{content:"";position:absolute;left:-14px;top:30px;width:14px;border-top:1px solid rgba(74,63,75,.06)}
 .lg-node{width:252px;flex:none;border-radius:16px;padding:14px;background:#fff;border:1px solid var(--line);
-  box-shadow:var(--sh-1);transition:box-shadow .16s,border-color .16s}
+  box-shadow:var(--sh-1);transition:box-shadow .18s,border-color .16s,transform .18s cubic-bezier(.2,.8,.2,1),background-color .18s ease}
 .lg-node:hover{box-shadow:var(--sh-2)}
 .lg-node.st-active{border-color:rgba(74,63,75,.3);box-shadow:0 0 0 3px rgba(74,63,75,.045),var(--sh-1)}
 .lg-node.st-done{border-color:var(--line-2);background:#FCFAFB}
@@ -750,10 +750,28 @@ svg{display:block}
 .lg-meta{display:flex;align-items:center;gap:5px;font-family:var(--f-mono);font-size:9.5px;color:var(--ink-3);
   margin-bottom:9px;letter-spacing:.02em;flex-wrap:wrap}
 .lg-meta svg{width:12px;height:12px}
-.lg-acts{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding-top:9px;border-top:1px solid var(--line-2)}
-.lg-pen{width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:8px;color:var(--ink-3);margin-left:auto}
+.lg-acts{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line-2)}
+.lg-acts .btn.xs{height:28px;padding:0 8px;font-size:11.5px;border-radius:9px;gap:3px}
+.lg-acts .btn.xs svg{width:12px;height:12px}
+.lg-pen{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:8px;color:var(--ink-3);margin-left:auto}
 .lg-pen:hover{background:var(--paper-2);color:var(--ink)}
 .lg-pen svg{width:14px;height:14px}
+/* 逻辑图：整张卡片直接拖动换路线 */
+.lg-node{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lg-node button,.lg-node a,.lg-node input,.lg-node select,.lg-node textarea{cursor:pointer}
+body.lg-dragging,body.lg-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+body.lg-dragging{touch-action:none}
+.lg-node.is-drag-src{opacity:.3;filter:saturate(.6)}
+.lg-node.is-drop-ok{transform:translateY(-4px);background:#F8F0F4;box-shadow:0 12px 24px rgba(74,63,75,.13),0 0 0 6px rgba(176,134,153,.10)}
+.lg-node.is-drop-bad{background:#FAF3F5;opacity:.55}
+.lg-rootdrop{display:none;margin-top:8px;padding:13px 14px;border-radius:14px;border:1px dotted rgba(74,63,75,.24);color:var(--ink-3);font-size:11.5px;text-align:center;background:#FBF8FA;align-items:center;justify-content:center;gap:6px;transition:border-color .15s,background .15s,color .15s}
+body.lg-dragging .lg-rootdrop{display:flex}
+.lg-rootdrop.is-drop-ok{border-color:var(--ink-2);color:var(--ink);background:#F4EDF2}
+.lg-rootdrop svg{width:13px;height:13px}
+.lg-ghost{position:fixed;z-index:99999;pointer-events:none;opacity:.96;transition:none}
+.lg-ghost .lg-node{width:100%!important;box-shadow:0 16px 34px rgba(74,63,75,.18)!important;cursor:grabbing}
+.lg-drop-tip{position:fixed;z-index:100000;pointer-events:none;padding:5px 11px;border-radius:999px;background:var(--ink);color:#fff;font-size:11px;line-height:1.5;white-space:nowrap;box-shadow:0 6px 16px rgba(74,63,75,.22);max-width:82vw;overflow:hidden;text-overflow:ellipsis;transform:translate(-50%,-50%)}
+.lg-drop-tip.is-bad{background:#8B5C71}
 .link.warn{color:#8B5C71}
 .link.warn:hover{color:#6F4A5E}
 .rb-opt{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);
@@ -3202,7 +3220,7 @@ function pjLogic(ps){
         '<button class="link" data-act="pjNext" data-parent="'+esc(t.id)+'">补下一步</button>'+
         '<button class="lg-pen" data-act="pjStepEdit" data-id="'+esc(t.id)+'" title="编辑">'+ic('pencil')+'</button>';
     }
-    var card='<div class="lg-node st-'+st+'">'+
+    var card='<div class="lg-node st-'+st+'" data-lgid="'+esc(t.id)+'">'+
       '<div class="lg-top"><span class="lg-step">'+step+'</span><span class="lg-badge '+bd.cls+'">'+ic(bd.ic)+bd.txt+'</span></div>'+
       '<div class="lg-main">'+
         ((st==='active'||st==='done')?'<button class="gt-chk2'+(t.done?' is-done':'')+'" style="margin-top:2px" data-act="pjStepDone" data-id="'+esc(t.id)+'" title="完成">'+(t.done?ic('check'):'')+'</button>':'')+
@@ -3243,7 +3261,9 @@ function pjLogic(ps){
       '</div>'+
       (xN?'<button class="gt-chip'+(pj.showDeadend?' is-on':'')+'" data-act="pjDead">'+(pj.showDeadend?'隐藏避坑历史':ic('close')+'已折叠 '+xN+' 条')+'</button>':'')+
     '</div>'+
-    '<div class="lg-canvas">'+tree+'</div>'+
+    '<div class="lg-canvas">'+tree+
+      '<div class="lg-rootdrop" data-lgroot="1">'+ic('branch')+'拖到这里松手 → 变成一条独立路线</div>'+
+    '</div>'+
     pjLogBox(cur.id)+
   '</section>';
 }
@@ -5205,6 +5225,183 @@ var dragId=null;
     var d=drag;drag=null;
     try{d.el.style.transform='';if(d.resize)d.el.style.width=d.baseW+'px';}catch(err){}
   });
+})();
+
+/* 逻辑图：整张卡片按住直接拖动，换到别的步骤 / 路线下 */
+(function pjLogicDrag(){
+  var d=null,suppressClick=false;
+  function clip(s){s=String(s||'');return s.length>12?s.slice(0,12)+'…':s;}
+  function inSubtree(rootId,tid,map){
+    var x=map[tid],g=0;
+    while(x&&g<100){
+      g++;
+      if(x.id===rootId)return true;
+      if(!x.parentId)break;
+      x=map[x.parentId];
+    }
+    return false;
+  }
+  function mapOf(){
+    var cur=taskById(d.id);
+    var p=cur?projectById(cur.projectId):null;
+    return p?pjMap(p):{};
+  }
+  function resolve(x,y){
+    if(!d)return null;
+    var el=document.elementFromPoint(x,y);
+    if(!el)return null;
+    var rd=el.closest('[data-lgroot]');
+    if(rd){
+      if(!d.parentId)return {type:'root',ok:false,el:rd,msg:'已经是一条独立路线啦'};
+      return {type:'root',ok:true,el:rd,msg:'松手 → 变成一条独立路线'};
+    }
+    var nd=el.closest('.lg-node');
+    if(!nd||nd===d.src)return null;
+    var tid=nd.getAttribute('data-lgid');
+    var t=taskById(tid),cur=taskById(d.id);
+    if(!t||!cur)return null;
+    if(tid===d.id||inSubtree(d.id,tid,mapOf()))return {type:'node',id:tid,ok:false,el:nd,msg:'不能放进自己的分支里哦'};
+    if((cur.parentId||'')===tid)return {type:'node',id:tid,ok:false,el:nd,msg:'已经接在这步后面啦'};
+    return {type:'node',id:tid,ok:true,el:nd,msg:'松手 → 接到「'+clip(t.name)+'」后面'};
+  }
+  function clearHover(){
+    document.querySelectorAll('.lg-node.is-drop-ok,.lg-node.is-drop-bad').forEach(function(n){n.classList.remove('is-drop-ok','is-drop-bad');});
+    document.querySelectorAll('.lg-rootdrop.is-drop-ok').forEach(function(n){n.classList.remove('is-drop-ok');});
+  }
+  function hit(ev){
+    var res=resolve(ev.clientX,ev.clientY);
+    clearHover();
+    if(res&&res.el){
+      res.el.classList.add(res.ok?'is-drop-ok':'is-drop-bad');
+      if(res.ok&&res.type==='root')res.el.classList.add('is-drop-ok');
+    }
+    d.target=res;
+    if(d.tip){
+      d.tip.textContent=res?res.msg:'拖到别的步骤或路线松手～';
+      d.tip.classList.toggle('is-bad',!!(res&&!res.ok));
+    }
+  }
+  function begin(ev){
+    d.moved=true;
+    document.body.classList.add('lg-dragging');
+    d.src.classList.add('is-drag-src');
+    var g=document.createElement('div');g.className='lg-ghost';g.style.width=d.w+'px';
+    var c=d.src.cloneNode(true);c.classList.remove('is-drag-src','is-drop-ok','is-drop-bad');c.removeAttribute('data-lgid');
+    g.appendChild(c);document.body.appendChild(g);d.ghost=g;
+    var tip=document.createElement('div');tip.className='lg-drop-tip';tip.textContent='拖到别的步骤或路线松手～';document.body.appendChild(tip);d.tip=tip;
+    move(ev);
+  }
+  function move(ev){
+    if(!d)return;
+    if(!d.moved){
+      if(Math.abs(ev.clientX-d.sx)<6&&Math.abs(ev.clientY-d.sy)<6)return;
+      if(d.touchPending)return;
+      begin(ev);return;
+    }
+    var gl=ev.clientX-d.offX,gt=ev.clientY-d.offY;
+    d.ghost.style.left=gl+'px';
+    d.ghost.style.top=gt+'px';
+    d.tip.style.left=(gl+d.w/2)+'px';
+    d.tip.style.top=(gt+d.h*0.74)+'px';
+    hit(ev);
+  }
+  function edge(ev){
+    if(!d||!d.moved)return;
+    var c=document.querySelector('.lg-canvas');
+    if(c){
+      var r=c.getBoundingClientRect();
+      if(ev.clientX>r.right-42&&c.scrollWidth>c.clientWidth+2)c.scrollLeft+=12;
+      else if(ev.clientX<r.left+42&&c.scrollLeft>0)c.scrollLeft-=12;
+      if(ev.clientY>r.bottom-38&&c.scrollHeight>c.clientHeight+2)c.scrollTop+=10;
+      else if(ev.clientY<r.top+38&&c.scrollTop>0)c.scrollTop-=10;
+    }
+    if(ev.clientY<56)window.scrollBy(0,-10);
+    else if(ev.clientY>window.innerHeight-56)window.scrollBy(0,10);
+  }
+  function cleanup(){
+    if(!d)return;
+    if(d.timer)clearTimeout(d.timer);
+    document.body.classList.remove('lg-dragging');
+    if(d.ghost&&d.ghost.parentNode)d.ghost.parentNode.removeChild(d.ghost);
+    if(d.tip&&d.tip.parentNode)d.tip.parentNode.removeChild(d.tip);
+    if(d.src)d.src.classList.remove('is-drag-src');
+    try{if(d.src&&d.src.releasePointerCapture)d.src.releasePointerCapture(d.pointerId);}catch(err){}
+    clearHover();d=null;
+  }
+  function drop(ev){
+    if(!d)return;
+    if(d.touchPending){cleanup();return;}
+    if(!d.moved){cleanup();return;}
+    var res=resolve(ev.clientX,ev.clientY);
+    var id=d.id;
+    cleanup();
+    suppressClick=true;setTimeout(function(){suppressClick=false;},80);
+    if(!res)return;
+    if(!res.ok){toast(res.msg);return;}
+    var t=taskById(id);if(!t)return;
+    var p=projectById(t.projectId);if(!p)return;
+    var now=Date.now();
+    if(res.type==='root'){
+      t.parentId='';t.updatedAt=now;save();render();
+      toast('已把「'+clip(t.name)+'」变成独立路线');
+      return;
+    }
+    var target=taskById(res.id);if(!target)return;
+    if(target.id===id||inSubtree(id,target.id,pjMap(p))){toast('不能放进自己的分支里哦');return;}
+    t.parentId=target.id;
+    var sibNote='';
+    if(t.branchState==='active'){
+      var hasAct=pjTasks(p).some(function(s){return s.id!==id&&(s.parentId||'')===target.id&&s.branchState==='active';});
+      if(hasAct){t.branchState='standby';sibNote='（这条路线已有下一步，先放为备选方案）';}
+    }
+    t.updatedAt=now;save();render();
+    toast('已把「'+clip(t.name)+'」接到「'+clip(target.name)+'」后面'+sibNote);
+  }
+  document.addEventListener('pointerdown',function(e){
+    if(d)return;
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    var node=e.target&&e.target.closest?e.target.closest('.lg-node'):null;
+    if(!node||!node.closest('.lg-canvas'))return;
+    if(e.target.closest('button,a,input,select,textarea,[contenteditable]'))return;
+    var t=taskById(node.getAttribute('data-lgid'));
+    if(!t)return;
+    var isTouch=e.pointerType==='touch'||e.pointerType==='pen';
+    if(!isTouch&&e.cancelable)e.preventDefault();
+    var r=node.getBoundingClientRect();
+    d={id:t.id,parentId:t.parentId||'',src:node,pointerId:e.pointerId,sx:e.clientX,sy:e.clientY,offX:e.clientX-r.left,offY:e.clientY-r.top,w:r.width,h:r.height,moved:false,touchPending:isTouch,ghost:null,tip:null,target:null,timer:0};
+    try{node.setPointerCapture(e.pointerId);}catch(err){}
+    if(isTouch){
+      d.timer=setTimeout(function(){
+        if(!d||!d.touchPending)return;
+        d.touchPending=false;
+        begin({clientX:d.sx,clientY:d.sy});
+      },240);
+    }
+  });
+  document.addEventListener('pointermove',function(e){
+    if(!d||e.pointerId!==d.pointerId)return;
+    if(d.touchPending){
+      if(Math.abs(e.clientX-d.sx)>8||Math.abs(e.clientY-d.sy)>8)cleanup();
+      return;
+    }
+    if(d.moved&&e.cancelable)e.preventDefault();
+    move(e);
+    if(d&&d.moved)edge(e);
+  });
+  document.addEventListener('pointerup',function(e){
+    if(!d||e.pointerId!==d.pointerId)return;
+    drop(e);
+  });
+  document.addEventListener('pointercancel',function(e){
+    if(!d||e.pointerId!==d.pointerId)return;
+    cleanup();
+  });
+  document.addEventListener('touchmove',function(e){
+    if(d&&d.moved&&e.cancelable)e.preventDefault();
+  },{passive:false});
+  document.addEventListener('click',function(e){
+    if(suppressClick){e.preventDefault();e.stopPropagation();suppressClick=false;}
+  },true);
 })();
 
 document.addEventListener('dragstart',function(e){
