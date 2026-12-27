@@ -501,6 +501,7 @@ svg{display:block}
 .tcard{
   position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px;
   margin-bottom:8px;box-shadow:var(--sh-1);cursor:grab;transition:box-shadow .16s,transform .16s,border-color .16s;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
 }
 .tcard:hover{box-shadow:0 16px 30px -26px rgba(74,63,75,.6);border-color:rgba(74,63,75,.14);transform:translateY(-1px)}
 .tcard.dragging{opacity:.45;cursor:grabbing}
@@ -757,10 +758,10 @@ svg{display:block}
 .lg-pen:hover{background:var(--paper-2);color:var(--ink)}
 .lg-pen svg{width:14px;height:14px}
 /* 逻辑图：整张卡片直接拖动换路线 */
-.lg-node{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lg-node{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .lg-node button,.lg-node a,.lg-node input,.lg-node select,.lg-node textarea{cursor:pointer}
 body.lg-dragging,body.lg-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
-body.lg-dragging{touch-action:none}
+body.lg-dragging{touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
 .lg-node.is-drag-src{opacity:.3;filter:saturate(.6)}
 .lg-node.is-drop-ok{transform:translateY(-4px);background:#F8F0F4;box-shadow:0 16px 26px -6px rgba(74,63,75,.20),0 4px 10px -2px rgba(74,63,75,.08)}
 .lg-node.is-drop-bad{background:#FAF3F5;opacity:.55}
@@ -1670,7 +1671,7 @@ body.chat-off .chat-dot,body.chat-off .chat-panel{display:none!important}
       <label class="chat-field"><span>API Key</span><input id="chatKey" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false"></label>
       <label class="chat-field"><span>模型名称</span><input id="chatModel" type="text" placeholder="deepseek-chat" autocomplete="off" spellcheck="false"></label>
       <label class="chat-field"><span>人设提示词</span><textarea id="chatPersona" rows="4"></textarea></label>
-      <p class="chat-tip">兼容 OpenAI 格式的接口都能用：DeepSeek、Kimi、智谱、OpenRouter 等。密钥只存在这台设备的浏览器里，不会同步到云端，也不会发给别人～</p>
+      <p class="chat-tip">兼容 OpenAI 格式的接口都能用：DeepSeek、Kimi、智谱、OpenRouter 等。密钥只存在这台设备的浏览器里，不会同步到云端，也不会发给别人。每次聊天会临时带上当前时间、今日打卡、糖分、未完成任务和专注情况给小愿看，这些不会写进聊天记录～</p>
       <div class="chat-set-btns">
         <button type="button" class="chat-btn ghost" id="chatClear">清空对话</button>
         <button type="button" class="chat-btn primary" id="chatSaveCfg">保存并开始聊天</button>
@@ -2406,6 +2407,8 @@ function pauseFocus(){
 function resetFocus(){
   if(!focus)return;
   focus.running=false;focus.endAt=0;
+  /* 重置休息阶段时直接回到专注，避免又停在同一段短休息里重复开始 */
+  if(focus.mode!=='work')focus.mode='work';
   focus.plannedMs=focusModeMins(focus.mode);
   focus.remainMs=focus.plannedMs;
   saveFocusTimer();
@@ -2422,6 +2425,8 @@ function logFocus(mins){
 }
 function finishFocus(auto){
   if(!focus)return;
+  /* 防止同一轮结束被重复触发（例如定时器/多入口同时到达）：当前新一段已开跑就忽略旧的自动结束 */
+  if(auto&&(!focus.running||focus.endAt-Date.now()>800))return;
   var wasMode=focus.mode;
   var remain=focus.running?Math.max(0,focus.endAt-Date.now()):Math.max(0,focus.remainMs);
   var mins=auto?Math.round(focus.plannedMs/60000):Math.round(Math.max(0,focus.plannedMs-remain)/60000);
@@ -2471,6 +2476,9 @@ function finishFocus(auto){
     }else{
       toast('不到 1 分钟，这次不记录','专注');
     }
+  }else{
+    /* 手动结束短休息/长休息：回到专注，不再停在休息模式里重新开始休息 */
+    focus.mode='work';
   }
   focus.plannedMs=focusModeMins(focus.mode);
   focus.remainMs=focus.plannedMs;
@@ -5383,6 +5391,19 @@ document.addEventListener('keydown',function(e){
 /* 拖拽 */
 var dragId=null;
 
+/* 卡片拖拽时屏蔽浏览器长按菜单 / 文本选择（安卓 Chrome、iOS Safari、桌面右键菜单） */
+document.addEventListener('contextmenu',function(e){
+  var t=e.target;
+  if(document.body.classList.contains('lg-dragging')||(t&&t.closest&&t.closest('.lg-node,.lg-ghost,.lg-drop-tip,.tcard'))){
+    e.preventDefault();
+    e.stopPropagation();
+  }
+},true);
+document.addEventListener('selectstart',function(e){
+  var t=e.target;
+  if(t&&t.closest&&t.closest('.lg-node,.lg-ghost,.tcard'))e.preventDefault();
+},true);
+
 /* 甘特条：左右拖动改期，拖右缘改截止日 */
 (function pjGanttDrag(){
   var drag=null;
@@ -5763,6 +5784,45 @@ window.addEventListener('offline',function(){refreshSyncBadge();});
   function escH(str){return String(str==null?'':str).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function fmtText(str){return escH(str).replace(/\n/g,'<br>');}
   function cfgOk(){return !!(data.settings.base&&data.settings.key&&data.settings.model);}
+  function chatContext(){
+    try{
+      var out=[],now=new Date(),W=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'],T=todayISO();
+      out.push('现在是 '+now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日 '+W[now.getDay()]+' '+pad(now.getHours())+':'+pad(now.getMinutes())+'。');
+      var hs=state.habits||[],doneIds=doneOn(T).filter(function(id){return !!habitById(id);});
+      var dn=hs.filter(function(h){return doneIds.indexOf(h.id)>-1;}).map(function(h){return h.name;});
+      var tn=hs.filter(function(h){return doneIds.indexOf(h.id)<0;}).map(function(h){return h.name;});
+      if(hs.length){
+        out.push('今日打卡：已完成 '+dn.length+' / '+hs.length+' 项'+(dn.length?'（'+dn.join('、')+'）':'')+(tn.length?'；还没完成：'+tn.join('、'):'')+'。');
+      }else out.push('今日打卡：还没有设置习惯。');
+      out.push('糖分：余额 '+balance()+'（累计获得 '+(state.points.earned||0)+'，已兑换 '+(state.points.spent||0)+'）。');
+      var fm=focusTodayMins(T),fc=focusTodaySessions(T).length;
+      var fs='今日专注：'+(fm?('共 '+fm+' 分钟 / '+fc+' 个番茄'):'还没有专注记录');
+      if(focusActive()){
+        var fname=focus.tname||focus.pname||'自由专注';
+        fs+='；当前'+(focus.running?'正在进行：':'已暂停：')+(FOCUS_LABEL[focus.mode]||'专注')+(focus.tname||focus.pname?' · '+fname:'')+(focus.running?'（还剩 '+fmtMS(focusRemain())+'）':'');
+      }
+      out.push(fs+'。');
+      var tasks=allTasks(),doneToday=tasks.filter(function(t){return (t.status==='done'||t.done)&&t.doneAt===T;});
+      out.push('今日完成任务：'+(doneToday.length?(doneToday.length+' 个（'+doneToday.slice(0,8).map(function(t){return t.name;}).join('、')+(doneToday.length>8?' 等':'')+'）'):'0 个')+'。');
+      var open=tasks.filter(function(t){return !(t.status==='done'||t.done);});
+      open.sort(function(a,b){
+        var ad=a.due||'9999-12-31',bd=b.due||'9999-12-31';
+        if(ad!==bd)return ad<bd?-1:1;
+        var ap=a.status==='doing'?0:1,bp=b.status==='doing'?0:1;
+        return ap-bp;
+      });
+      if(open.length){
+        var pm={};state.projects.forEach(function(p){pm[p.id]=p.name;});
+        var lines=open.slice(0,12).map(function(t){
+          var due='';
+          if(t.due){var df=diffDays(t.due,T);due=df<0?('已逾期 '+fmtMD(t.due)):(df===0?'今天截止':(df===1?'明天截止':fmtMD(t.due)+'截止'));}
+          return '- '+(ST_LABEL[t.status]||'待办')+'：'+t.name+(pm[t.projectId]?'（项目：'+pm[t.projectId]+'）':'')+(due?' · '+due:'');
+        });
+        out.push('未完成任务（共 '+open.length+' 个'+(open.length>12?'，列前 12 个':'')+'）：\n'+lines.join('\n')+(open.length>12?'\n- 另外还有 '+(open.length-12)+' 个未列出。':''));
+      }else out.push('未完成任务：没有，清单是空的。');
+      return '【小言此刻的应用状态（应用实时提供，只在本次请求里临时携带，不要写进聊天记录或逐条复述）】\n'+out.join('\n');
+    }catch(e){return '';}
+  }
   function endpointOf(b){b=String(b||'').trim();if(/\/chat\/completions\/?$/i.test(b))return b;return b.replace(/\/+$/,'')+'/chat/completions';}
   function toastMsg(msg){try{if(typeof toast==='function')toast(msg);}catch(e){}}
   function pushMsg(m){data.messages.push(m);if(data.messages.length>160)data.messages=data.messages.slice(-160);}
@@ -5826,7 +5886,9 @@ window.addEventListener('offline',function(){refreshSyncBadge();});
     input.value='';input.style.height='38px';saveChat();
     busy=true;setSendDisabled(true);renderMsgs();
     var hist=data.messages.filter(function(m){return !m.err;}).slice(-24).map(function(m){return {role:m.role==='user'?'user':'assistant',content:String(m.content||'').slice(0,6000)};});
-    var body={model:data.settings.model,messages:[{role:'system',content:data.settings.persona||DEFAULT_PERSONA}].concat(hist),stream:false,temperature:0.85};
+    var sysCtx=chatContext();
+    var sysPrompt=(data.settings.persona||DEFAULT_PERSONA)+(sysCtx?('\n\n'+sysCtx):'');
+    var body={model:data.settings.model,messages:[{role:'system',content:sysPrompt}].concat(hist),stream:false,temperature:0.85};
     var ctrl=('AbortController' in window)?new AbortController():null;
     var timer=ctrl?setTimeout(function(){try{ctrl.abort();}catch(e){}},75000):0;
     fetch(endpointOf(data.settings.base),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+data.settings.key},body:JSON.stringify(body),signal:ctrl?ctrl.signal:undefined})
