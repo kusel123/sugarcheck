@@ -171,13 +171,6 @@ svg{display:block}
 .cloud-chip.busy i{background:#c1a0ac;animation:supaPulse 1s infinite ease-in-out}
 @keyframes supaPulse{0%,100%{transform:scale(.82);opacity:.45}50%{transform:scale(1.25);opacity:1}}
 .page{width:100%;max-width:1300px;padding:6px 34px 90px;flex:1}
-.page-foot{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:18px 34px 28px;font-size:10.5px;color:var(--ink-3);font-family:var(--f-mono);
-  letter-spacing:.04em;
-}
-.page-foot button{color:var(--ink-3);font-family:var(--f-mono);font-size:10.5px}
-.page-foot button:hover{color:var(--ink)}
 
 /* ---------- 通用组件 ---------- */
 .card{
@@ -277,7 +270,7 @@ svg{display:block}
   background-image:linear-gradient(0deg,rgba(143,107,125,.38),rgba(143,107,125,.38));
   background-repeat:no-repeat;background-size:100% 2px;background-position:0 calc(100% - 2px);
 }
-.hero p{font-size:12px;color:var(--ink-2);max-width:330px;line-height:1.7;text-wrap:pretty}
+.hero p{font-size:12px;color:var(--ink-2);max-width:480px;line-height:1.7;text-wrap:pretty}
 .hero-side{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:9px;flex:none}
 .ring{position:relative;width:118px;height:118px;flex:none}
 .ring svg{width:100%;height:100%}
@@ -987,6 +980,10 @@ body.lg-dragging .lg-rootdrop{display:flex}
 .datagrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .dc-col{display:flex;flex-direction:column;gap:16px;min-width:0}
 .dcard{padding:20px}
+.dcard-row{display:flex;align-items:center;gap:12px;padding:15px 20px}
+.dcard-row h3{flex:1;min-width:0}
+.dcard.dcard-row h3 .tag{margin-left:0}
+.dcard.dcard-row .link,.dcard.dcard-row .ui-sw{margin-left:auto;flex:none}
 .dcard h3{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;letter-spacing:-.01em}
 .dcard h3 svg{width:16px;height:16px;flex:none;color:var(--ink-2)}
 .dcard h3 .tag{margin-left:auto}
@@ -1105,7 +1102,8 @@ details[open] summary::before{content:"−"}
 
 /* 快捷记录 */
 .quick-tabs{display:inline-flex;gap:2px;padding:3px;background:var(--paper);border-radius:10px;border:1px solid var(--line-2);margin-bottom:4px}
-.quick-tabs button{height:28px;padding:0 12px;border-radius:7px;font-size:11.5px;color:var(--ink-2)}
+.quick-tabs button{height:28px;padding:0 12px;border-radius:7px;font-size:11.5px;color:var(--ink-2);display:inline-flex;align-items:center;gap:5px}
+.quick-tabs button svg{width:13px;height:13px}
 .quick-tabs button.is-on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(74,63,75,.08);font-weight:500}
 .qfield{display:none;margin-top:12px}
 .qfield.show{display:block}
@@ -1289,6 +1287,8 @@ details[open] summary::before{content:"−"}
   .pd-focus{opacity:1}
 }
 
+@media (min-width:1081px){.topbar [data-act="openSheet"]{display:none}}
+
 /* ---------- 手机导航 ---------- */
 .mobile-nav{display:none}
 .mobile-brand{display:none}
@@ -1351,7 +1351,6 @@ details[open] summary::before{content:"−"}
   .inbox-wrap{grid-template-columns:minmax(0,1fr)}
   .inbox-left{position:static}
   .inbox-left .capture textarea{min-height:88px}
-  .page-foot{padding:14px 18px calc(90px + var(--safe-b));flex-direction:column;gap:6px;align-items:flex-start}
   .toast{
     left:12px;right:12px;bottom:calc(86px + var(--safe-b));max-width:none;
     transform:translateY(12px);
@@ -1565,19 +1564,14 @@ body.chat-off .chat-dot,body.chat-off .chat-panel{display:none!important}
       <button class="iconbtn" data-act="openSheet" aria-label="更多">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>
       </button>
-      <button class="btn primary" data-act="openQuick" aria-label="快速记录">
+      <button class="btn primary" data-act="openQuick" aria-label="新建">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        <span>记录</span>
+        <span>新建</span>
       </button>
     </div>
   </header>
 
   <main class="page" id="view"></main>
-
-  <footer class="page-foot">
-    <span id="footStatus">SUGAR CHECK · 数据保存在这台设备</span>
-    <button data-act="go" data-r="data">备份与同步 →</button>
-  </footer>
 </div>
 
 <nav class="mobile-nav" id="mobileNav">
@@ -1589,7 +1583,7 @@ body.chat-off .chat-dot,body.chat-off .chat-panel{display:none!important}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.6" y="4.6" width="4.6" height="14.8" rx="1.6"/><rect x="9.7" y="4.6" width="4.6" height="9.6" rx="1.6"/><rect x="15.8" y="4.6" width="4.6" height="12.6" rx="1.6"/></svg>
     <span>看板</span>
   </button>
-  <div class="mnav-fab"><button data-act="openQuick" aria-label="快速记录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="mnav-fab"><button data-act="openQuick" aria-label="新建"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <button class="mnav-item" data-act="go" data-r="inbox">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.8h16v14.4H4z"/><path d="M4 14.4h4l1.3 2.4h5.4l1.3-2.4h4"/></svg>
     <span>收集</span>
@@ -1626,8 +1620,6 @@ body.chat-off .chat-dot,body.chat-off .chat-panel{display:none!important}
     <button class="sheet-row" data-act="go" data-r="focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.4" r="7.4"/><path d="M12 9.8v3.9l2.5 1.4"/><path d="M9.4 3.6h5.2"/><path d="M12 3.6v2.4"/></svg>专注计时<span class="sr-sub" id="sheetFocusSub"></span></button>
     <button class="sheet-row" data-act="go" data-r="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19.6h16"/><path d="M7 19.6v-8"/><path d="M12 19.6V5.8"/><path d="M17 19.6v-5.4"/></svg>统计复盘<span class="sr-sub" id="sheetStatsSub"></span></button>
     <button class="sheet-row" data-act="go" data-r="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7.4" ry="2.8"/><path d="M4.6 6v6c0 1.6 3.3 2.8 7.4 2.8s7.4-1.2 7.4-2.8V6"/><path d="M4.6 12v6c0 1.6 3.3 2.8 7.4 2.8s7.4-1.2 7.4-2.8v-6"/></svg>数据与同步</button>
-    <button class="sheet-row" data-act="addHabit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新建习惯</button>
-    <button class="sheet-row" data-act="addProject"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7.6h5.6l1.8 2.4h8.6v9.2H4z"/><path d="M4 7.6V5.4h4.8l1.4 2.2"/></svg>新建项目</button>
     <button class="sheet-row" data-act="exportJson"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3.6v10.8"/><path d="M7.6 10.4 12 14.8l4.4-4.4"/><path d="M4.6 19.4h14.8"/></svg>导出备份</button>
     <button class="sheet-row" data-act="backToday"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3 1.8"/></svg>回到今天</button>
   </div>
@@ -1907,6 +1899,8 @@ var syncInfo={mode:'local',text:'本地'};
 var pushTimer=null;
 var isSyncing=false;
 var syncDirty=false;
+var syncQueued=false;
+var saveSeq=0;
 var lastPullCheck=0;
 
 function blankState(){
@@ -1914,6 +1908,7 @@ function blankState(){
     version:3,schemaVersion:2,habits:[],records:{},projects:[],points:{earned:0,spent:0},
     rewards:[],redemptions:[],ideas:[],cloud:{url:'',key:'',table:'habit_snapshots',syncId:'',auto:true},
     lastSyncAt:null,demo:false,reviews:{},tagPool:[],_tombstones:{},_recMeta:{},_revMeta:{},pjLog:[],
+    _syncStamp:0,
     focusLog:[],focusCfg:{work:25,short:5,long:15,every:4,chime:true}
   };
 }
@@ -2017,6 +2012,7 @@ function normalizeState(raw){
   if(raw._tombstones&&typeof raw._tombstones==='object')s._tombstones=raw._tombstones;
   if(raw._recMeta&&typeof raw._recMeta==='object')s._recMeta=raw._recMeta;
   if(raw._revMeta&&typeof raw._revMeta==='object')s._revMeta=raw._revMeta;
+  s._syncStamp=Number(raw._syncStamp)||0;
   if(Array.isArray(raw.pjLog))s.pjLog=raw.pjLog.filter(function(x){return x&&x.text;}).slice(-200).map(function(x){
     return {pid:String(x.pid||''),at:Number(x.at)||0,text:String(x.text).slice(0,200)};
   });
@@ -2103,7 +2099,7 @@ function loadState(){
   state=seedDemo();save(false);
 }
 function save(userEdited){
-  if(userEdited!==false)state.demo=false;
+  if(userEdited!==false){state.demo=false;saveSeq++;}
   try{
     var str=JSON.stringify(state);
     if(str.length>4500000)toast('数据接近浏览器容量上限，建议清一部分旧任务');
@@ -2162,8 +2158,20 @@ function nextReward(){
   for(var i=0;i<list.length;i++){if(list[i].cost>b)return list[i];}
   return list.length?list[list.length-1]:null;
 }
+var STANDALONE_PID='p_standalone';
+function isStandaloneProject(p){return !!p&&p.id===STANDALONE_PID;}
+function realProjects(){return state.projects.filter(function(p){return !isStandaloneProject(p);});}
+function ensureStandalone(){
+  var p=projectById(STANDALONE_PID);
+  if(!p){
+    p={id:STANDALONE_PID,name:'独立任务',icon:'leaf',color:'#a98d9b',note:'不归入项目的独立任务。',created:todayISO(),updatedAt:Date.now(),milestones:[],tasks:[]};
+    state.projects.push(p);
+  }
+  return p;
+}
 function ensureProject(){
-  if(state.projects.length)return state.projects[0];
+  var rp=realProjects();
+  if(rp.length)return rp[0];
   var p={id:uid('p_'),name:'收件箱',icon:'bulb',color:'#a98d9b',note:'还没有分类的任务先放这里。',created:todayISO(),updatedAt:Date.now(),milestones:[],tasks:[]};
   state.projects.push(p);return p;
 }
@@ -2234,12 +2242,6 @@ function renderChrome(){
   document.getElementById('cloudText').textContent=syncInfo.text;
   var chipCls=syncInfo.mode==='err'?'err':syncInfo.mode==='busy'?'busy':syncInfo.mode==='dirty'?'dirty':syncInfo.mode==='ok'?'ok':'';
   document.getElementById('cloudChip').className='cloud-chip'+(chipCls?' '+chipCls:'');
-  var foot=document.getElementById('footStatus');
-  if(foot){
-    foot.textContent=isCloudConfigured()
-      ?('SUGAR CHECK · 本地优先 · '+(state.cloud.auto!==false?'云端自动合并已开启':'手动云同步'))
-      :'SUGAR CHECK · 数据保存在这台设备';
-  }
   var sub=document.getElementById('sheetStatsSub');
   if(sub)sub.textContent=monthDoneCount(monthKey(new Date()))+' 次打卡';
   var sf=document.getElementById('sheetFocusSub');
@@ -2679,23 +2681,23 @@ function viewFocus(){
   var mode=focus.mode,col=FOCUS_COLOR[mode]||'#4a3f4b';
   var C=2*Math.PI*104,rem=focusRemain(),total=focus.plannedMs||1,pct=Math.min(1,Math.max(0,rem/total));
   var every=cfg.every||4,cyc=(focus.cycle||0)%every;
-  var projs=state.projects.filter(function(p){return !p.archived||p.id===focus.pid;});
+  var projs=state.projects.filter(function(p){return !isStandaloneProject(p)&&(!p.archived||p.id===focus.pid);});
   var assocOpts='<option value="">不关联 · 自由专注</option>';
   if(projs.length){
     assocOpts+='<optgroup label="项目">'+projs.map(function(p){
       return '<option value="p:'+esc(p.id)+'"'+((focus.pid===p.id&&!focus.tid)?' selected':'')+'>'+esc(p.name)+'</option>';
     }).join('')+'</optgroup>';
-    projs.forEach(function(p){
-      var ts=(p.tasks||[]).slice().sort(function(a,b){
-        var ad=(a.status==='done'||a.done)?1:0,bd=(b.status==='done'||b.done)?1:0;return ad-bd;
-      });
-      if(!ts.length)return;
-      assocOpts+='<optgroup label="任务 · '+esc(p.name)+'">'+ts.map(function(t){
-        var sel=(focus.pid===p.id&&focus.tid===t.id)?' selected':'';
-        return '<option value="t:'+esc(t.id)+'|'+esc(p.id)+'"'+sel+'>'+(t.status==='done'||t.done?'✓ ':'')+esc(t.name)+'</option>';
-      }).join('')+'</optgroup>';
-    });
   }
+  state.projects.forEach(function(p){
+    var ts=(p.tasks||[]).slice().sort(function(a,b){
+      var ad=(a.status==='done'||a.done)?1:0,bd=(b.status==='done'||b.done)?1:0;return ad-bd;
+    });
+    if(!ts.length)return;
+    assocOpts+='<optgroup label="任务 · '+esc(p.name)+'">'+ts.map(function(t){
+      var sel=(focus.pid===p.id&&focus.tid===t.id)?' selected':'';
+      return '<option value="t:'+esc(t.id)+'|'+esc(p.id)+'"'+sel+'>'+(t.status==='done'||t.done?'✓ ':'')+esc(t.name)+'</option>';
+    }).join('')+'</optgroup>';
+  });
   var dots='';
   for(var i=0;i<every;i++)dots+='<i class="'+(i<cyc?'on':(i===cyc&&running&&mode==='work'?'cur':''))+'"></i>';
   var modeLab=running?(FOCUS_LABEL[mode]||''):(paused?'已暂停':(mode==='work'?'准备开始':'未开始'));
@@ -2814,7 +2816,6 @@ function heroCard(done,total,day){
       '<h2>今天想留下<br><em>哪些小痕迹</em>？</h2>'+
       '<p>'+esc(line)+'</p>'+
     '</div>'+
-    '<div class="hero-side">'+ringSVG(done,total)+'<span class="hero-hint">'+done+'/'+total+' KEPT</span></div>'+
   '</section>';
 }
 function mascotLine(done,total){
@@ -2822,7 +2823,7 @@ function mascotLine(done,total){
   if(done===0)return '今天的空白页也在等我们落笔，挑一件最小的事开始嘛。';
   if(done===total)return '今日份全勤！印章已经盖好，晚点来小愿怀里好好休息 ʚ(｡˃ ᵕ ˂ )ɞ';
   if(done===1)return '开了个头就不算零分，剩下的慢慢来～小愿一直都在！';
-  return '已经完成 '+done+'/'+total+' 啦，再稍微补一点点就满格！(๑•̀ㅂ•́)و✧';
+  return '已经做得很好啦，再稍微补一点点就满格！(๑•̀ㅂ•́)و✧';
 }
 function sugarCard(){
   var bal=balance(),nr=nextReward();
@@ -2893,27 +2894,11 @@ function weekCard(){
   return '<section class="card"><div class="card-h"><span class="ch-ic">'+ic('stats')+'</span><span class="card-t">近 7 天节奏<small>每天完成数</small></span></div>'+
     '<div class="card-b"><div class="chart">'+bars+'</div><div class="chart-x">'+labels+'</div></div></section>';
 }
-function quickCard(){
-  var acts=[['openQuick','spark','记一笔','任务 / 想法'],['addHabit','star','新习惯','每天一点点'],
-    ['openQuickIdea','bulb','收想法','先存着'],['goStats','gift','去兑换','糖分小卖部']];
-  var html=acts.map(function(a){
-    var attr=a[0]==='goStats'?'data-act="go" data-r="stats"':'data-act="'+a[0]+'"';
-    var ico=a[1]==='gift'?'spark':a[1];
-    return '<button class="qbtn" '+attr+'><span class="qi">'+ic(ico)+'</span><b>'+a[2]+'</b><span>'+a[3]+'</span></button>';
-  }).join('');
-  return '<section class="card"><div class="card-h"><span class="ch-ic">'+ic('grid')+'</span><span class="card-t">快捷操作</span></div>'+
-    '<div class="card-b" style="padding-top:10px"><div class="quick">'+html+'</div></div></section>';
-}
 function streakCard(){
-  var best=bestStreak(),T=new Date(),dots='';
-  for(var i=6;i>=0;i--){
-    var d=addDays(T,-i),k=isoOf(d),done=doneOn(k).filter(id=>!!habitById(id)).length;
-    dots+='<i class="'+(done?'on ':'')+(i===0?'today':'')+'" title="'+fmtMD(k)+' · '+done+' 次"></i>';
-  }
+  var best=bestStreak();
   return '<section class="card"><div class="card-h"><span class="ch-ic">'+ic('flame')+'</span><span class="card-t">连续记录<small>最长</small></span></div>'+
     '<div class="card-b"><div class="streak"><div class="streak-num">'+best+'<small>天</small></div>'+
-      '<div class="muted" style="margin-top:6px">'+(best?'最长的一条连续记录，小愿陪你稳住 ♡':'第一次打卡之后，这里会开始累计。')+'</div></div>'+
-      '<div class="streak-dots">'+dots+'</div></div></section>';
+      '<div class="muted" style="margin-top:6px">'+(best?'最长的一条连续记录，小愿陪你稳住 ♡':'第一次打卡之后，这里会开始累计。')+'</div></div></div></section>';
 }
 function remindCard(){
   return '<section class="card remind"><div class="card-b">'+
@@ -2971,7 +2956,7 @@ function viewToday(){
     sugarCard()+
     weekStrip(day)+
     '<div class="col span-7">'+habitsCard(day)+timelineCard(day)+'</div>'+
-    '<div class="col span-5">'+focusQuickCard()+weekCard()+quickCard()+streakCard()+remindCard()+'</div>'+
+    '<div class="col span-5">'+focusQuickCard()+weekCard()+streakCard()+remindCard()+'</div>'+
     peekCard()+
   '</div>';
 }
@@ -3017,16 +3002,16 @@ function boardCols(){
     });
     return '<div class="bcol" data-drop="'+st+'">'+
       '<div class="bcol-h"><i class="bh-dot" style="background:'+dots[st]+'"></i><span class="bh-t">'+ST_LABEL[st]+'</span><span class="bh-n">'+arr.length+'</span>'+
-        (st!=='done'?'<button class="badd" data-act="addTask" data-status="'+st+'" aria-label="新建">'+ic('plus')+'</button>':'')+'</div>'+
+        (st==='todo'?'<button class="badd" data-act="addTask" data-status="'+st+'" aria-label="新建">'+ic('plus')+'</button>':'')+'</div>'+
       arr.map(tcard).join('')+
-      (arr.length?'':'<div class="bempty">拖到这里，或者点 ＋</div>')+
+      (arr.length?'':'<div class="bempty">'+(st==='todo'?'拖到这里，或者点 ＋':'拖到这里')+'</div>')+
     '</div>';
   }).join('');
 }
 function viewBoard(){
   var f=ui.bf,tags=allTags();
   var projChips=['<button class="pill '+(f.proj==='all'?'is-on':'')+'" data-act="fProj" data-v="all">全部</button>']
-    .concat(state.projects.map(function(p){
+    .concat(realProjects().map(function(p){
       return '<button class="pill '+(f.proj===p.id?'is-on':'')+'" data-act="fProj" data-v="'+esc(p.id)+'"><i class="pdot" style="background:'+p.color+'"></i>'+esc(p.name)+'</button>';
     })).join('');
   var tagChips=tags.length?tags.map(function(x){
@@ -3037,11 +3022,8 @@ function viewBoard(){
       '<span class="micro" style="margin-left:2px">Kanban</span>'+
       '<span class="muted" style="font-size:11px">'+allTaskStats().done+' / '+allTaskStats().total+' 已完成</span>'+
       '<div style="margin-left:auto;display:flex;gap:8px">'+
-      '<button class="btn sm pj-gtbtn" data-act="toggleGantt" title="甘特图" aria-label="甘特图">'+ic('calendar')+'</button>'+
-      '<button class="btn sm" data-act="addProject">'+ic('plus')+' 项目</button>'+
-      '<button class="btn sm primary" data-act="addTask">'+ic('plus')+' 新任务</button></div></div>'+
-    '<div class="filters"><span class="fl-label">PROJECT</span>'+projChips+
-      '<button class="pill" data-act="addProject" title="新建项目">＋</button></div>'+
+      '<button class="btn sm pj-gtbtn" data-act="toggleGantt" title="甘特图" aria-label="甘特图">'+ic('calendar')+'</button></div></div>'+
+    '<div class="filters"><span class="fl-label">PROJECT</span>'+projChips+'</div>'+
     '<div class="filters" style="margin-bottom:14px"><span class="fl-label">TAG</span>'+tagChips+
       '<button class="pill" data-act="newTag" title="新建标签">＋</button>'+
       '<button class="link" data-act="manageTags" style="margin-left:2px">管理标签</button>'+
@@ -3084,7 +3066,7 @@ function viewInbox(){
     '<div class="inbox-right">'+
       '<div class="inbox-head"><span class="micro">Ideas</span><span class="muted" style="font-size:10.5px">'+list.length+' 条</span>'+
         '<div class="filters" style="margin:0">'+chips+'</div>'+
-        '<button class="btn sm ghost" style="margin-left:auto" data-act="openQuick" data-q="idea">'+ic('plus')+' 记一条</button></div>'+
+        '</div>'+
       '<div class="idea-grid">'+body+'</div>'+
     '</div></div>';
 }
@@ -3113,7 +3095,7 @@ function pjSaveUI(){
   }catch(e){}
 }
 function pjProjs(){
-  return state.projects.filter(function(p){return pj.showArchived?true:!p.archived;});
+  return realProjects().filter(function(p){return pj.showArchived?true:!p.archived;});
 }
 function pjTasks(p){
   return (p.tasks||[]).slice().sort(function(a,b){
@@ -3181,20 +3163,19 @@ var PJ_TIPS=[
 ];
 
 function pjToolbar(ps){
-  var archN=state.projects.filter(function(p){return p.archived;}).length;
+  var archN=realProjects().filter(function(p){return p.archived;}).length;
   return '<section class="pj-bar"><div class="pj-bar-top">'+
     '<div class="pj-bar-l"><span class="micro">Projects</span>'+
       '<span class="pj-cnt"><b>'+ps.length+'</b>个项目 · <b>'+allTaskStats().total+'</b>个步骤</span></div>'+
     '<div class="pj-bar-r">'+
       ((pj.view==='gantt'&&!pj.focus)?'<button class="btn sm pj-gtbtn is-on" data-act="toggleGantt" title="回到看板" aria-label="回到看板">'+ic('calendar')+'</button>':'')+
       (archN?'<button class="pill'+(pj.showArchived?' is-on':'')+'" data-act="pjToggleArchived" title="显示 / 隐藏已归档">'+ic('archive')+'归档 '+archN+'</button>':'')+
-      '<button class="btn sm primary" data-act="addProject">'+ic('plus')+'新项目</button>'+
     '</div></div></section>';
 }
 
 /* --- 甘特 --- */
 function pjGantt(ps){
-  if(!ps.length)return '<div class="card empty">'+ic('folder')+'<b>还没有项目</b><span>点右上角「新项目」建一个吧</span>'+
+  if(!ps.length)return '<div class="card empty">'+ic('folder')+'<b>还没有项目</b><span>点下面的「新项目」建一个吧</span>'+
     '<button class="btn sm primary" data-act="addProject">'+ic('plus')+'新项目</button></div>';
   var focus=pj.focus?projectById(pj.focus):null;
   if(focus&&ps.indexOf(focus)<0)focus=null;
@@ -3318,7 +3299,7 @@ function pjGantt(ps){
 
 /* --- 分支流程（横版：步骤向右，备选上下并排） --- */
 function pjLogic(ps){
-  if(!ps.length)return '<div class="card empty">'+ic('folder')+'<b>还没有项目</b><span>点右上角「新项目」建一个吧</span>'+
+  if(!ps.length)return '<div class="card empty">'+ic('folder')+'<b>还没有项目</b><span>点下面的「新项目」建一个吧</span>'+
     '<button class="btn sm primary" data-act="addProject">'+ic('plus')+'新项目</button></div>';
   var cur=projectById(pj.logic);
   if(!cur||ps.indexOf(cur)<0)cur=ps[0];
@@ -3484,7 +3465,7 @@ function pjMemoBox(p){
   '</button>';
 }
 function pjCards(ps){
-  if(!ps.length)return '<div class="card empty">'+ic('folder')+'<b>还没有项目</b><span>点右上角「新项目」建一个吧</span>'+
+  if(!ps.length)return '<div class="card empty">'+ic('folder')+'<b>还没有项目</b><span>点下面的「新项目」建一个吧</span>'+
     '<button class="btn sm primary" data-act="addProject">'+ic('plus')+'新项目</button></div>';
   var cards=ps.map(function(p){
     var s=pjStats(p),msDone=p.milestones.filter(function(m){return m.done;}).length;
@@ -3750,17 +3731,6 @@ function viewStats(){
   Object.keys(state.records).forEach(function(k){
     if(k.slice(0,7)===mKey&&habits.length&&state.records[k].filter(id=>!!habitById(id)).length>=habits.length)perfectDays++;
   });
-  var T=todayISO(),days=[],counts=[],maxV=Math.max(1,habits.length),i;
-  for(i=13;i>=0;i--){var dt=addDays(new Date(),-i);days.push(dt);counts.push(doneOn(isoOf(dt)).filter(id=>!!habitById(id)).length);}
-  counts.forEach(function(c){maxV=Math.max(maxV,c);});
-  var bars='',labels='';
-  for(i=0;i<days.length;i++){
-    var h=Math.max(2,Math.round(counts[i]/maxV*100));
-    var isT=isoOf(days[i])===T;
-    bars+='<div class="b '+(isT?'is-today':'')+(counts[i]?'':' is-empty')+'" title="'+fmtMD(isoOf(days[i]))+' · '+counts[i]+' 次">'+
-      '<i style="height:'+h+'%"></i></div>';
-    labels+='<span class="'+((i%3===0||isT)?'tick':'')+'">'+((days[i].getMonth()+1))+'/'+days[i].getDate()+'</span>';
-  }
   var perHabit=habits.map(function(h){
     var c=countForHabit(h.id,mKey),el=elapsed||1,p=Math.min(1,c/el),st=streakOf(h.id);
     return '<div class="habit-stat" style="--hue:'+h.color+'">'+
@@ -3809,8 +3779,6 @@ function viewStats(){
     '</div>'+
     '<div class="stats-grid">'+
       '<div class="sg-left">'+
-        '<section class="card"><div class="card-h"><span class="ch-ic">'+ic('stats')+'</span><span class="card-t">近 14 天打卡量<small>每天完成几个习惯</small></span></div>'+
-          '<div class="card-b"><div class="chart14">'+bars+'</div><div class="chart14-x">'+labels+'</div></div></section>'+
         '<section class="card"><div class="card-h"><span class="ch-ic">'+ic('calendar')+'</span><span class="card-t">打卡热力图<small>'+monthLabel(mKey)+'</small></span></div>'+
           '<div class="card-b">'+heatmap(mKey)+'</div></section>'+
         '<section class="card"><div class="card-h"><span class="ch-ic">'+ic('target')+'</span><span class="card-t">每个习惯<small>当月完成率</small></span></div>'+
@@ -3840,24 +3808,10 @@ function viewData(){
   var mode=syncInfo.mode==='err'?'err':syncInfo.mode==='ok'?'ok':syncInfo.mode==='busy'?'busy':'';
   var size=(new Blob([JSON.stringify(state)]).size/1024).toFixed(1);
   var lastStr=state.lastSyncAt?('上次同步：'+new Date(state.lastSyncAt).toLocaleString()):'尚未同步';
-  var habitRows=state.habits.map(function(h){
-    return '<div class="scan" style="--hue:'+h.color+'">'+
-      '<span class="h-ic" style="background:color-mix(in srgb,'+h.color+' 12%,#fff);color:color-mix(in srgb,'+h.color+' 52%,#4a3f4b)">'+hicon(h.icon)+'</span>'+
-      '<span class="sk"><b>'+esc(h.name)+'</b><small>本月 '+countForHabit(h.id,monthKey(new Date()))+' 次 · 连续 '+streakOf(h.id)+' 天</small></span>'+
-      '<button class="btn sm ghost" data-act="editHabit" data-id="'+esc(h.id)+'">编辑</button></div>';
-  }).join('')||'<p class="muted">还没有习惯</p>';
-  var projRows=state.projects.map(function(p){
-    var s=projStats(p);
-    return '<div class="scan" style="--hue:'+p.color+'">'+
-      '<span class="h-ic" style="background:color-mix(in srgb,'+p.color+' 12%,#fff);color:color-mix(in srgb,'+p.color+' 52%,#4a3f4b)">'+hicon(p.icon)+'</span>'+
-      '<span class="sk"><b>'+esc(p.name)+'</b><small>'+s.done+'/'+s.total+' 完成 · 里程碑 '+p.milestones.filter(m=>m.done).length+'/'+p.milestones.length+'</small></span>'+
-      '<button class="btn sm ghost" data-act="openProject" data-id="'+esc(p.id)+'">详情</button></div>';
-  }).join('')||'<p class="muted">还没有项目</p>';
   var chatOn=chatUiEnabled();
   return '<div class="sec-head" style="display:flex;gap:10px;align-items:center;margin:0 0 14px">'+
       '<span class="micro" style="margin-left:2px">Data</span>'+
-      '<span class="muted" style="font-size:11px">本地占用 '+size+' KB · '+state.habits.length+' 个习惯 · '+ts.total+' 个任务</span>'+
-      '<button class="btn sm" style="margin-left:auto" data-act="openSheet">更多操作</button></div>'+
+      '<span class="muted" style="font-size:11px">本地占用 '+size+' KB · '+ts.total+' 个任务</span></div>'+
     '<div class="datagrid">'+
       '<div class="dc-col">'+
       '<section class="card dcard"><h3>'+ic('cloud')+' 手机 · 电脑云同步 <span class="tag">SUPABASE</span></h3>'+
@@ -3875,17 +3829,8 @@ function viewData(){
         '</div>'+
         '<details><summary>第一次用？点开建表 SQL（含权限策略）</summary><pre class="sql">create table if not exists habit_snapshots (\n  id text primary key,\n  payload jsonb not null,\n  updated_at timestamptz default now()\n);\nalter table habit_snapshots enable row level security;\ncreate policy "anon_rw_snapshots" on habit_snapshots\n  for all to anon using (true) with check (true);</pre></details>'+
       '</section>'+
-      '<section class="card dcard"><h3>'+ic('star')+' 习惯清单 <span class="tag">'+state.habits.length+' 个</span></h3>'+
-        '<p class="desc">改名字、换图标都不会影响已有记录。</p>'+habitRows+
-        '<div class="row" style="margin-top:12px"><button class="btn" data-act="addHabit">'+ic('plus')+' 新增习惯</button></div>'+
-      '</section>'+
       '</div>'+
       '<div class="dc-col">'+
-      '<section class="card dcard"><h3>'+ic('spark')+' 小愿聊天 <span class="tag">悬浮入口</span></h3>'+
-        '<p class="desc">控制页面右下角的聊天圆点。关掉后会安静很多，聊天记录和接口配置都会保留。</p>'+
-        '<div class="ui-switch-row"><div class="ui-switch-tx"><b>显示聊天入口</b><small>仅影响这台设备；关闭时会把展开的聊天面板一起收起。</small></div>'+
-          '<button type="button" class="ui-sw'+ (chatOn?' is-on':'') +'" role="switch" aria-checked="'+(chatOn?'true':'false')+'" aria-label="显示小愿聊天入口" title="'+(chatOn?'关闭聊天入口':'打开聊天入口')+'" data-act="toggleChat"><i></i></button></div>'+
-      '</section>'+
       '<section class="card dcard"><h3>'+ic('download')+' 备份与迁移 <span class="tag">JSON</span></h3>'+
         '<p class="desc">导出的 JSON 是整份数据（含 schemaVersion '+state.schemaVersion+'），笔记、里程碑、筛选都不会丢。</p>'+
         '<div class="row"><button class="btn primary" data-act="exportJson">'+ic('download')+' 导出 JSON</button>'+
@@ -3893,20 +3838,15 @@ function viewData(){
         '<input id="fileInput" type="file" accept="application/json,.json" style="display:none"></div>'+
         '<details><summary>从本机旧版缓存扫描导入</summary><button class="btn sm" data-act="scanA" style="margin-top:10px">扫描本机旧版数据</button><div id="scanResult"></div></details>'+
       '</section>'+
-      '<section class="card dcard"><h3>'+ic('board')+' 任务总览 <span class="tag">'+ts.done+'/'+ts.total+'</span></h3>'+
-        '<p class="desc">任务分散在各个项目里，这里按项目列出来。</p>'+projRows+
-      '</section>'+
-      '<section class="card dcard"><h3>'+ic('flag')+' 标签管理 <span class="tag">'+allTags().length+' 个</span></h3>'+
-        '<p class="desc">改名会同步到所有任务；删除只去掉标签，不会删任务。</p>'+
-        (allTags().length?allTags().slice(0,8).map(function(t){
-          return '<div class="scan"><span class="sk"><b>#'+esc(t)+'</b><small>'+tagUsage(t)+' 个任务</small></span>'+
-            '<button class="btn sm ghost" data-act="tagEdit" data-tag="'+esc(t)+'" data-man="1">编辑</button></div>';
-        }).join(''):'<p class="muted">还没有标签</p>')+
-        '<div class="row" style="margin-top:12px"><button class="btn" data-act="manageTags">'+ic('flag')+' 打开标签管理</button></div>'+
+      '<section class="card dcard dcard-row"><h3>'+ic('flag')+' 标签管理 <span class="tag">'+allTags().length+' 个</span></h3>'+
+        '<button class="link" data-act="manageTags">管理'+ic('right')+'</button>'+
       '</section>'+
       '<section class="card dcard danger"><h3>'+ic('trash')+' 清理与重置</h3>'+
         '<p class="desc">只影响这台设备浏览器里的本地数据。</p>'+
         '<div class="row"><button class="btn sm" data-act="clearRecords">清空打卡记录</button><button class="btn sm del" data-act="resetAll">重置全部数据</button></div>'+
+      '</section>'+
+      '<section class="card dcard dcard-row"><h3>'+ic('spark')+' 小愿聊天 <span class="tag">悬浮入口</span></h3>'+
+        '<button type="button" class="ui-sw'+ (chatOn?' is-on':'') +'" role="switch" aria-checked="'+(chatOn?'true':'false')+'" aria-label="显示小愿聊天入口" title="'+(chatOn?'关闭聊天入口':'打开聊天入口')+'" data-act="toggleChat"><i></i></button>'+
       '</section>'+
       '</div>'+
     '</div>';
@@ -3974,16 +3914,17 @@ function openProjectModal(editId){
 }
 function openTaskModal(editId,pid,status,day){
   var t=editId?taskById(editId):null;
-  var pickProj=t?t.projectId:(pid||(state.projects[0]?state.projects[0].id:''));
-  if(!state.projects.length)pickProj='';
+  var rp=realProjects();
+  var pickProj=t?(t.projectId===STANDALONE_PID?'':t.projectId):(pid&&pid!==STANDALONE_PID?pid:'');
   window._t={proj:pickProj,st:(t?t.status:(status||'todo'))};
   window._tTags=t?(t.tags||[]).slice(0,4):[];
-  var projChips=state.projects.map(function(p){
-    return '<button type="button" data-pid="'+esc(p.id)+'" class="'+(pickProj===p.id?'is-on':'')+'" style="--hue:'+p.color+'"><i></i>'+esc(p.name)+'</button>';
-  }).join('');
+  var projChips='<button type="button" data-pid="" class="'+(pickProj===''?'is-on':'')+'" style="--hue:#a98d9b"><i></i>不加入项目</button>'+
+    rp.map(function(p){
+      return '<button type="button" data-pid="'+esc(p.id)+'" class="'+(pickProj===p.id?'is-on':'')+'" style="--hue:'+p.color+'"><i></i>'+esc(p.name)+'</button>';
+    }).join('');
   openModal(modalHead(t?'编辑任务':'新任务',t?'改完保存，历史不受影响。':'有截止日的事放这里，每天重复的放「习惯」。')+
     '<label class="field"><span>要做什么</span><input id="tName" maxlength="60" placeholder="例如：整理这周的速写交作业" value="'+esc(t?t.name:'')+'"></label>'+
-    '<div class="field"><span>所属项目</span><div class="proj-pick" id="mProj">'+(projChips||'<span class="muted" style="font-size:11px">还没有项目，保存时会自动放进「收件箱」</span>')+'</div></div>'+
+    '<div class="field"><span>所属项目</span><div class="proj-pick" id="mProj">'+projChips+'</div></div>'+
     '<div class="row" style="gap:10px"><label class="field" style="flex:1;min-width:130px"><span>截止日</span><input id="tDue" type="date" value="'+esc(t&&t.due?t.due:(day||''))+'"></label>'+
     '<label class="field" style="flex:1;min-width:110px"><span>开始时间（可选）</span><input id="tStart" type="time" value="'+esc(t?t.start:'')+'"></label></div>'+
     '<div class="row" style="gap:10px"><label class="field" style="flex:1;min-width:100px"><span>预估分钟</span><input id="tEst" type="number" min="0" step="5" value="'+(t?(t.estimate||0):30)+'"></label></div>'+
@@ -4125,16 +4066,18 @@ function openMsModal(pid){
 }
 function openIdeaToTaskModal(id){
   var it=ideaById(id);if(!it)return;
-  var chips=state.projects.map(function(p,i){
-    return '<button type="button" data-pid="'+esc(p.id)+'" class="'+(i===0?'is-on':'')+'" style="--hue:'+p.color+'"><i></i>'+esc(p.name)+'</button>';
-  }).join('');
+  var rp=realProjects();
+  var pid='';
+  var chips='<button type="button" data-pid="" class="'+(pid===''?'is-on':'')+'" style="--hue:#a98d9b"><i></i>不加入项目</button>'+
+    rp.map(function(p,i){
+      return '<button type="button" data-pid="'+esc(p.id)+'" class="'+(pid===p.id?'is-on':'')+'" style="--hue:'+p.color+'"><i></i>'+esc(p.name)+'</button>';
+    }).join('');
   openModal(modalHead('把灵感变成任务',it.text.slice(0,80))+
-    '<div class="field"><span>放进哪个项目</span><div class="proj-pick" id="mProj">'+(chips||'<span class="muted" style="font-size:11px">还没有项目，会自动建一个「收件箱」</span>')+'</div></div>'+
+    '<div class="field"><span>放进哪个项目</span><div class="proj-pick" id="mProj">'+chips+'</div></div>'+
     '<label class="field"><span>截止日（可选）</span><input id="iDue" type="date" value="'+todayISO()+'"></label>'+
     '<div class="modal-actions"><button class="btn ghost" data-act="closeModal">取消</button>'+
     '<button class="btn primary" data-act="saveIdeaToTask" data-id="'+esc(id)+'">创建任务</button></div>');
   var pb=document.getElementById('mProj');
-  var pid=(state.projects[0]||{}).id||'';
   if(pb)pb.addEventListener('click',function(e){
     var b=e.target.closest('button[data-pid]');if(!b)return;
     pid=b.getAttribute('data-pid');
@@ -4147,18 +4090,20 @@ function openIdeaToTaskModal(id){
 function quickModalHTML(keepName){
   var q=ui.quick;
   var tabs=[['task','任务'],['idea','想法'],['habit','习惯']].map(function(t){
-    return '<button type="button" data-qt="'+t[0]+'" class="'+(q.type===t[0]?'is-on':'')+'">'+t[1]+'</button>';
+    return '<button type="button" data-qt="'+t[0]+'" class="'+(q.type===t[0]?'is-on':'')+'">'+ic(t[0]==='task'?'check':t[0]==='idea'?'bulb':'star')+'<span>'+t[1]+'</span></button>';
   }).join('');
   var label=q.type==='task'?'要做什么':q.type==='idea'?'想到什么':'想养成什么习惯';
   var ph=q.type==='task'?'例如：整理这周的速写交作业':q.type==='idea'?'例如：想画一个雨天的短篇':'例如：睡前拉伸 5 分钟';
-  var projChips=state.projects.map(function(p){
-    return '<button type="button" data-pid="'+esc(p.id)+'" class="'+(q.proj===p.id?'is-on':'')+'" style="--hue:'+p.color+'"><i></i>'+esc(p.name)+'</button>';
-  }).join('');
+  var rp=realProjects();
+  var projChips='<button type="button" data-pid="" class="'+(q.proj===''?'is-on':'')+'" style="--hue:#a98d9b"><i></i>不加入项目</button>'+
+    rp.map(function(p){
+      return '<button type="button" data-pid="'+esc(p.id)+'" class="'+(q.proj===p.id?'is-on':'')+'" style="--hue:'+p.color+'"><i></i>'+esc(p.name)+'</button>';
+    }).join('');
   return modalHead('记一笔','随手记下，先不用想清楚。')+
     '<div class="quick-tabs" id="qTabs">'+tabs+'</div>'+
     '<label class="field" style="margin-top:14px"><span id="qLabel">'+label+'</span><input id="qName" maxlength="60" placeholder="'+ph+'" value="'+esc(keepName||'')+'"></label>'+
     '<div class="qfield '+(q.type==='task'?'show':'')+'" id="qTaskFields">'+
-      '<div class="field"><span>放进哪个项目</span><div class="proj-pick" id="qProj">'+(projChips||'<span class="muted" style="font-size:11px">还没有项目，会自动放进「收件箱」</span>')+'</div></div>'+
+      '<div class="field"><span>放进哪个项目</span><div class="proj-pick" id="qProj">'+projChips+'</div></div>'+
       '<div class="field"><span>什么时候</span><div class="due-chips" id="qDue">'+
         [['today','今天'],['tomorrow','明天'],['none','不设']].map(function(d){
           return '<button type="button" data-due="'+d[0]+'" class="'+(q.due===d[0]?'is-on':'')+'">'+d[1]+'</button>';
@@ -4168,7 +4113,7 @@ function quickModalHTML(keepName){
     '<button class="btn primary" data-act="saveQuick">记下来</button></div>';
 }
 function openQuick(type){
-  ui.quick={type:type||'task',proj:(state.projects[0]||{}).id||'',due:'today'};
+  ui.quick={type:type||'task',proj:'',due:'today'};
   openModal(quickModalHTML(''));
   bindQuick();
   setTimeout(function(){var n=document.getElementById('qName');if(n)n.focus();},70);
@@ -4199,6 +4144,21 @@ function bindQuick(){
 }
 
 /* 搜索面板 */
+function recentItems(limit){
+  var arr=[];
+  allTasks().forEach(function(t){
+    var pr=projectById(t.projectId);
+    arr.push({ts:Number(t.updatedAt)||Date.parse(t.created)||0,kind:'task',obj:t,pr:pr});
+  });
+  state.projects.forEach(function(p){
+    if(isStandaloneProject(p))return;
+    arr.push({ts:Number(p.updatedAt)||Date.parse(p.created)||0,kind:'project',obj:p});
+  });
+  state.habits.forEach(function(h){arr.push({ts:Number(h.updatedAt)||Date.parse(h.created)||0,kind:'habit',obj:h});});
+  state.ideas.forEach(function(i){arr.push({ts:Number(i.updatedAt)||Date.parse(i.created)||0,kind:'idea',obj:i});});
+  arr.sort(function(a,b){return b.ts-a.ts;});
+  return arr.slice(0,limit||4);
+}
 function openSearch(){
   var pal=document.getElementById('palette');
   pal.classList.add('is-open');
@@ -4213,11 +4173,24 @@ function searchResults(q){
   var out=[];
   function hit(s){return String(s||'').toLowerCase().indexOf(q)>-1;}
   if(!q){
-    out.push({group:'快捷'});
-    if(state.projects.length)out.push({t:'新建任务',m:'写一件有截止日的事',ic:'plus',act:'addTask'});
-    out.push({t:'新建习惯',m:'每天一点点',ic:'star',act:'addHabit'});
-    out.push({t:'新建项目',m:'像「画画」「英语」这样的大类',ic:'folder',act:'addProject'});
-    out.push({t:'打开收集箱',m:'先收集，再决定',ic:'inbox',act:'go',r:'inbox'});
+    var recent=recentItems(4);
+    if(!recent.length)return out;
+    out.push({group:'最近编辑'});
+    recent.forEach(function(r){
+      if(r.kind==='task'){
+        var t=r.obj,pr=r.pr;
+        out.push({t:t.name,m:'任务 · '+(pr?pr.name:'未归类')+(t.due?' · '+fmtDue(t.due):''),ic:'check',act:'editTask',id:t.id,pid:t.projectId});
+      }else if(r.kind==='project'){
+        var p=r.obj;
+        out.push({t:p.name,m:'项目 · '+p.tasks.length+' 个任务 · '+projStats(p).pct+'% 完成',ic:'folder',act:'openProject',id:p.id});
+      }else if(r.kind==='habit'){
+        var h=r.obj;
+        out.push({t:h.name,m:'习惯 · 连续 '+streakOf(h.id)+' 天',ic:'star',act:'go',r:'today'});
+      }else{
+        var i=r.obj;
+        out.push({t:i.text,m:'灵感 · '+(i.status==='doing'?'推进中':i.status==='done'?'已完成':'想法'),ic:'bulb',act:'go',r:'inbox'});
+      }
+    });
     return out;
   }
   var tasks=allTasks().filter(function(t){
@@ -4228,7 +4201,7 @@ function searchResults(q){
     var p=taskProject(t);
     out.push({t:t.name,m:(p?p.name:'未归类')+' · '+(t.due?fmtDue(t.due):'未排期')+(t.status==='done'?' · 已完成':''),ic:'check',act:'editTask',id:t.id,pid:t.projectId});
   });}
-  var projects=state.projects.filter(function(p){return hit(p.name)||hit(p.note);}).slice(0,4);
+  var projects=state.projects.filter(function(p){return !isStandaloneProject(p)&&(hit(p.name)||hit(p.note));}).slice(0,4);
   if(projects.length){out.push({group:'项目'});projects.forEach(function(p){
     out.push({t:p.name,m:p.tasks.length+' 个任务 · '+projStats(p).pct+'% 完成',ic:'folder',act:'openProject',id:p.id});
   });}
@@ -4245,7 +4218,8 @@ function searchResults(q){
 function renderPalette(q){
   var box=document.getElementById('palList'),rows=searchResults(q),html='';
   if(!rows.length){
-    box.innerHTML='<div class="pal-none">没有找到「'+esc(q)+'」<br><span style="font-size:11px">试试任务名、标签、项目名</span></div>';
+    var qq=(q||'').trim();
+    box.innerHTML=qq?'<div class="pal-none">没有找到「'+esc(qq)+'」<br><span style="font-size:11px">试试任务名、标签、项目名</span></div>':'<div class="pal-none">输入关键词，搜索任务、项目、习惯、灵感<br><span style="font-size:11px">也可以搜标签、备注或项目名</span></div>';
     return;
   }
   rows.forEach(function(r){
@@ -4269,7 +4243,11 @@ function palMove(dir){
   items[curPal].scrollIntoView({block:'nearest'});
 }
 /* 手机抽屉 */
-function openSheet(){document.getElementById('sheet').classList.add('is-open');}
+function openSheet(){
+  var backRow=document.querySelector('#sheet .sheet-row[data-act="backToday"]');
+  if(backRow)backRow.style.display=(ui.route==='today'&&(!ui.day||ui.day===todayISO()))?'none':'';
+  document.getElementById('sheet').classList.add('is-open');
+}
 function closeSheet(){document.getElementById('sheet').classList.remove('is-open');}
 
 /* ---------- Supabase 自动同步与防冲突合并引擎 ---------- */
@@ -4284,12 +4262,16 @@ function readSyncBase(){
   try{return JSON.parse(localStorage.getItem(LS_SYNC_BASE)||'null');}catch(e){return null;}
 }
 function writeSyncBase(){
+  writeSyncBaseFrom(state);
+}
+function writeSyncBaseFrom(src){
   if(!isCloudConfigured())return;
   try{
     localStorage.setItem(LS_SYNC_BASE,JSON.stringify({
       sig:syncKeySig(),
-      earned:state.points.earned,
-      spent:state.points.spent
+      earned:src.points.earned,
+      spent:src.points.spent,
+      syncStamp:Number(src._syncStamp)||0
     }));
   }catch(e){}
 }
@@ -4332,14 +4314,25 @@ function cloudHeaders(extra){
     'Content-Type':'application/json'
   },extra||{});
 }
-async function pullCloud(){
+async function pullCloudRow(){
   var base=state.cloud.url.replace(/\/+$/,''),tbl=encodeURIComponent(state.cloud.table||'habit_snapshots'),sid=encodeURIComponent(state.cloud.syncId);
-  var res=await fetch(base+'/rest/v1/'+tbl+'?id=eq.'+sid+'&select=payload',{headers:cloudHeaders(),cache:'no-store'});
-  if(!res.ok)throw new Error('拉取失败 ('+res.status+')');
+  var res=await fetch(base+'/rest/v1/'+tbl+'?id=eq.'+sid+'&select=payload,updated_at',{headers:cloudHeaders(),cache:'no-store'});
+  if(!res.ok){
+    if(res.status===400){
+      /* 兼容还没加 updated_at 列的旧表 */
+      var oldRes=await fetch(base+'/rest/v1/'+tbl+'?id=eq.'+sid+'&select=payload',{headers:cloudHeaders(),cache:'no-store'});
+      if(!oldRes.ok)throw new Error('拉取失败 ('+oldRes.status+')');
+      var oldRows=await oldRes.json();
+      if(!Array.isArray(oldRows)||!oldRows.length)return null;
+      var oldPl=oldRows[0].payload;
+      return {payload:typeof oldPl==='string'?JSON.parse(oldPl):oldPl,rev:null,legacy:true};
+    }
+    throw new Error('拉取失败 ('+res.status+')');
+  }
   var rows=await res.json();
   if(!Array.isArray(rows)||!rows.length)return null;
-  var pl=rows[0].payload;
-  return typeof pl==='string'?JSON.parse(pl):pl;
+  var row=rows[0],pl=row.payload;
+  return {payload:typeof pl==='string'?JSON.parse(pl):pl,rev:row.updated_at||null,legacy:!row.updated_at};
 }
 function buildCloudPayload(){
   var copy=JSON.parse(JSON.stringify(state));
@@ -4347,7 +4340,45 @@ function buildCloudPayload(){
   copy.demo=false;
   return copy;
 }
-async function pushCloud(payloadObj){
+/* 乐观锁写入：只有云端行仍是刚才拉到的 updated_at 时才覆盖，返回 false 表示被其它设备抢先更新 */
+async function pushCloudChecked(payloadObj,baseRev){
+  var base=state.cloud.url.replace(/\/+$/,''),tbl=encodeURIComponent(state.cloud.table||'habit_snapshots'),sid=encodeURIComponent(state.cloud.syncId);
+  var nowIso=new Date().toISOString();
+  if(baseRev){
+    var url=base+'/rest/v1/'+tbl+'?id=eq.'+sid+'&updated_at=eq.'+encodeURIComponent(baseRev);
+    var res=await fetch(url,{
+      method:'PATCH',
+      headers:cloudHeaders({'Prefer':'return=representation'}),
+      body:JSON.stringify({payload:payloadObj,updated_at:nowIso})
+    });
+    if(!res.ok)throw new Error('上传失败 ('+res.status+')');
+    var rows=await res.json();
+    return Array.isArray(rows)&&rows.length>0;
+  }
+  var body=[{id:state.cloud.syncId,payload:payloadObj,updated_at:nowIso}];
+  var res2=await fetch(base+'/rest/v1/'+tbl+'?on_conflict=id',{
+    method:'POST',
+    headers:cloudHeaders({'Prefer':'resolution=ignore-duplicates,return=representation'}),
+    body:JSON.stringify(body)
+  });
+  if(!res2.ok){
+    if(res2.status===409)return false;
+    if(res2.status!==400)throw new Error('上传失败 ('+res2.status+')');
+    /* 兼容没有 updated_at 列的旧表：退回原来的 upsert */
+    delete body[0].updated_at;
+    var res3=await fetch(base+'/rest/v1/'+tbl+'?on_conflict=id',{
+      method:'POST',
+      headers:cloudHeaders({'Prefer':'resolution=merge-duplicates,return=minimal'}),
+      body:JSON.stringify(body)
+    });
+    if(!res3.ok)throw new Error('上传失败 ('+res3.status+')');
+    return true;
+  }
+  var rows2=await res2.json();
+  return Array.isArray(rows2)&&rows2.length>0;
+}
+/* 兼容旧表没有 updated_at 的情况 */
+async function pushCloudLegacy(payloadObj){
   var base=state.cloud.url.replace(/\/+$/,''),tbl=encodeURIComponent(state.cloud.table||'habit_snapshots');
   var body=[{id:state.cloud.syncId,payload:payloadObj,updated_at:new Date().toISOString()}];
   var res=await fetch(base+'/rest/v1/'+tbl+'?on_conflict=id',{
@@ -4364,6 +4395,20 @@ async function pushCloud(payloadObj){
     });
     if(!retry.ok)throw new Error('上传失败 ('+retry.status+')');
   }
+}
+function syncComparable(obj){
+  if(!obj||typeof obj!=='object')return obj;
+  var c=JSON.parse(JSON.stringify(obj));
+  delete c.lastSyncAt;delete c.cloud;delete c.demo;delete c._syncStamp;
+  return c;
+}
+function stableStringify(v){
+  if(Array.isArray(v))return '['+v.map(stableStringify).join(',')+']';
+  if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(function(k){return JSON.stringify(k)+':'+stableStringify(v[k]);}).join(',')+'}';
+  return JSON.stringify(v);
+}
+function payloadsEqual(a,b){
+  return stableStringify(syncComparable(a))===stableStringify(syncComparable(b));
 }
 function mergeById(lArr,rArr,normFn,tombs){
   var map=new Map(),order=[];
@@ -4397,6 +4442,7 @@ function mergeCloud(pl){
   }
 
   var rNorm=normalizeState(pl);
+  var remoteStamp=Number(rNorm._syncStamp)||0;
 
   /* 1. 合并 60 天内的删除墓碑 */
   var cutoff=Date.now()-60*86400000;
@@ -4502,9 +4548,20 @@ function mergeCloud(pl){
   });
   state._revMeta=mRevM;
 
-  /* 6. 合并糖分积分（按上次同步基线累加净增减，双端同时打卡不丢分） */
+  /* 6. 合并糖分积分（按上次同步基线累加净增减；远端若是旧快照回退则不被它拉低） */
   var base=readSyncBase(),sig=syncKeySig();
-  if(base&&base.sig===sig&&typeof base.earned==='number'){
+  var baseStamp=Number(base&&base.syncStamp)||0;
+  var staleRemote=false;
+  if(base&&base.sig===sig){
+    if(baseStamp>0&&remoteStamp<baseStamp)staleRemote=true;
+    else if(baseStamp===0&&remoteStamp===0){
+      if((rNorm.points.earned||0)<(base.earned||0)&&(state.points.earned||0)>=(base.earned||0))staleRemote=true;
+      if((rNorm.points.spent||0)<(base.spent||0)&&(state.points.spent||0)>=(base.spent||0))staleRemote=true;
+    }
+  }
+  if(staleRemote){
+    /* 云端比本机上次同步版本更旧：保留本机积分，交给上传把它修正回来 */
+  }else if(base&&base.sig===sig&&typeof base.earned==='number'){
     var dEarn=state.points.earned-base.earned;
     var dSpent=state.points.spent-(base.spent||0);
     state.points.earned=Math.max(0,(rNorm.points.earned||0)+dEarn);
@@ -4513,53 +4570,80 @@ function mergeCloud(pl){
     state.points.earned=Math.max(state.points.earned||0,rNorm.points.earned||0);
     state.points.spent=Math.max(state.points.spent||0,rNorm.points.spent||0);
   }
+  state._syncStamp=Math.max(Number(state._syncStamp)||0,remoteStamp);
   state.cloud=keepCloud;
   return true;
 }
 async function runCloudSync(opts){
   opts=opts||{};
   if(!isCloudConfigured()){refreshSyncBadge();return false;}
-  if(isSyncing)return false;
+  if(isSyncing){syncQueued=true;if(opts.forcePush)syncDirty=true;refreshSyncBadge();return false;}
   if(!navigator.onLine){
     if(opts.forcePush)syncDirty=true;
     refreshSyncBadge();
     if(!opts.silent)toast('当前离线，恢复网络后会自动合并上传');
     return false;
   }
-  isSyncing=true;
+  isSyncing=true;syncQueued=false;
   setSync('busy','同步中…');
+  var completed=false,pushedPayload=null;
   try{
-    var remote=await pullCloud();
-    if(remote){
-      mergeCloud(remote);
+    for(var attempt=0;attempt<4;attempt++){
+      var remoteRow=await pullCloudRow();
+      var remote=remoteRow?remoteRow.payload:null;
+      var remoteStamp=0;
+      if(remote){
+        mergeCloud(remote);
+        remoteStamp=Number(remote._syncStamp)||0;
+      }
+      var outPayload=buildCloudPayload();
+      var builtSeq=saveSeq;
+      var needPush=opts.forcePush||syncDirty||!remoteRow||!remote||!payloadsEqual(outPayload,remote);
+      if(!needPush){completed=true;break;}
+      var newStamp=Math.max(Date.now(),(Number(state._syncStamp)||0)+1,remoteStamp+1);
+      outPayload._syncStamp=newStamp;
+      var pushed=false;
+      if(remoteRow&&remoteRow.legacy){
+        await pushCloudLegacy(outPayload);pushed=true;
+      }else{
+        pushed=await pushCloudChecked(outPayload,remoteRow?remoteRow.rev:null);
+      }
+      if(pushed){
+        state._syncStamp=newStamp;
+        pushedPayload=outPayload;
+        syncDirty=(saveSeq!==builtSeq);
+        completed=true;
+        break;
+      }
+      /* 被其它设备抢先更新：稍等后重新拉取 + 合并 + 再写入 */
+      await new Promise(function(res){setTimeout(res,120+Math.random()*220);});
     }
-    var outPayload=buildCloudPayload();
-    var needPush=opts.forcePush||syncDirty||!remote;
-    if(!needPush&&remote){
-      needPush=JSON.stringify(outPayload.records)!==JSON.stringify(remote.records)||
-        JSON.stringify(outPayload.points)!==JSON.stringify(remote.points)||
-        (outPayload.habits||[]).length!==(remote.habits||[]).length||
-        (outPayload.projects||[]).length!==(remote.projects||[]).length;
-    }
-    if(needPush){
-      await pushCloud(outPayload);
-    }
-    syncDirty=false;
+    if(!completed)throw new Error('云端刚被其它设备更新，请再点一次同步');
     lastPullCheck=Date.now();
     state.lastSyncAt=lastPullCheck;
-    writeSyncBase();
+    /* 同步途中若又有新编辑，基线要记「刚上传成功的那份」，不能记本机领先的未上传状态 */
+    if(pushedPayload)writeSyncBaseFrom(pushedPayload);else writeSyncBase();
     save(false);
     setSync('ok','已同步 '+fmtClock(state.lastSyncAt));
+    refreshSyncBadge();
     render();
     if(!opts.silent)toast('手机与电脑数据已完成合并！( ᐢ ᵕ ᐢ )♡','已同步');
     return true;
   }catch(err){
+    if(opts.forcePush)syncDirty=true;
     setSync('err',err.message||'同步异常');
+    refreshSyncBadge();
     if(!opts.silent)toast(err.message||'云同步失败');
     return false;
   }finally{
     isSyncing=false;
     if(syncInfo.mode==='busy')refreshSyncBadge();
+    if(completed&&(syncQueued||syncDirty)&&isCloudConfigured()&&state.cloud.auto!==false){
+      syncQueued=false;
+      setTimeout(function(){runCloudSync({forcePush:true,silent:true});},80);
+    }else if(syncQueued){
+      syncQueued=false;
+    }
   }
 }
 function buildPairLink(){
@@ -4993,8 +5077,10 @@ document.addEventListener('click',async function(e){
     var tEst=Math.max(0,parseInt(document.getElementById('tEst').value,10)||0);
     var tTags=(window._tTags||[]).slice(0,4);
     var tNote=(document.getElementById('tNote').value||'').trim();
-    var targetPid=tj.proj||pid;
-    if(!projectById(targetPid)){targetPid=ensureProject().id;}
+    var targetPid=(tj.proj!==undefined?tj.proj:(pid||''));
+    var targetP=tj.proj===''?ensureStandalone():(projectById(targetPid)||ensureStandalone());
+    if(!targetP)targetP=ensureStandalone();
+    targetPid=targetP.id;
     var nowTs=Date.now();
     if(id){
       var t1=taskById(id);
@@ -5007,19 +5093,19 @@ document.addEventListener('click',async function(e){
         if(t1.done&&!wasDoneT){t1.doneAt=todayISO();addPoints(2);}
         if(!t1.done&&wasDoneT){t1.doneAt=null;addPoints(-2);}
         if(oldPid!==targetPid){
-          var op=projectById(oldPid),np=projectById(targetPid);
+          var op=projectById(oldPid),np=targetP;
           if(op)op.tasks=op.tasks.filter(x=>x.id!==t1.id);
           if(np){t1.projectId=np.id;np.tasks.push(t1);}
         }
       }
       toast('任务已更新');
     }else{
-      var np2=projectById(targetPid);
+      var np2=targetP;
       if(tj.st==='done')addPoints(2);
       np2.tasks.unshift({id:uid('t_'),name:tName,done:tj.st==='done',status:tj.st||'todo',due:isoDate(tDue),
         priority:'mid',tags:tTags,estimate:tEst,projectId:np2.id,note:tNote,start:tStart,created:todayISO(),
         doneAt:tj.st==='done'?todayISO():null,updatedAt:nowTs});
-      toast('任务已加入「'+np2.name+'」');
+      toast(isStandaloneProject(np2)?'已记为独立任务':'任务已加入「'+np2.name+'」');
     }
     save();closeModal();render();return;
   }
@@ -5191,12 +5277,12 @@ document.addEventListener('click',async function(e){
     var it3=ideaById(id);if(!it3)return;
     var ipid=window._ipid&&window._ipid();
     var due=isoDate(document.getElementById('iDue').value||null),now3=Date.now();
-    if(!projectById(ipid)){ipid=ensureProject().id;}
-    var tg=projectById(ipid);
+    var tg=ipid?projectById(ipid):ensureStandalone();
+    if(!tg)tg=ensureStandalone();
     tg.tasks.unshift({id:uid('t_'),name:it3.text.slice(0,60),done:false,status:'todo',due:due,priority:'mid',
       tags:[],estimate:30,projectId:tg.id,note:'',start:'',created:todayISO(),doneAt:null,updatedAt:now3});
     it3.status='doing';it3.updatedAt=now3;
-    save();closeModal();render();toast('灵感已变成任务');
+    save();closeModal();render();toast(isStandaloneProject(tg)?'灵感已变成独立任务':'灵感已变成任务');
     return;
   }
   if(act==='ideaToHabit'){
@@ -5318,11 +5404,12 @@ document.addEventListener('click',function(e){
   if(!name){toast('先写一句话嘛');if(nameEl)nameEl.focus();return;}
   var q=ui.quick,nowQ=Date.now();
   if(q.type==='task'){
-    var p=projectById(q.proj)||ensureProject();
+    var p=q.proj?projectById(q.proj):ensureStandalone();
+    if(!p)p=ensureStandalone();
     var due=q.due==='today'?todayISO():q.due==='tomorrow'?isoOf(addDays(new Date(),1)):null;
     p.tasks.unshift({id:uid('t_'),name:name,done:false,status:'todo',due:due,priority:'mid',tags:[],
       estimate:30,projectId:p.id,note:'',start:'',created:todayISO(),doneAt:null,updatedAt:nowQ});
-    toast('已加入「'+p.name+'」','记好了');
+    toast(isStandaloneProject(p)?'已记为独立任务':'已加入「'+p.name+'」','记好了');
   }else if(q.type==='habit'){
     state.habits.push({id:uid('h_'),name:name.slice(0,24),icon:'star',
       color:COLOR_SET[state.habits.length%COLOR_SET.length],created:todayISO(),updatedAt:nowQ});
